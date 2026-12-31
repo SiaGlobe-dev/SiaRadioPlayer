@@ -1,0 +1,19 @@
+{
+  "schema": "sia.radio.volumes/2",
+  "updated": "2026-11-26",
+  "volumes": {
+    "1349f3ba-478c-018d-256e-764422ae30aa": 38,
+    "1f22e5c8-18ce-336a-42bd-0ec94eb69b9e": 25,
+    "32e44c48-2c3d-aa49-acef-5f297cb26240": 54,
+    "6275f349-8791-c2a5-9c2a-8d76f165a3ac": 51,
+    "67fd89ef-af79-141e-c41c-64dd833a9d1d": 49,
+    "a321b1e7-d279-23db-8c04-07f2680d5cbb": 12,
+    "d36e0e03-67ca-51b0-a129-ba2f4ef73803": 54,
+    "d3ffd89a-825f-218f-5efd-79dffd38fbbf": 73,
+    "e17c282c-c930-0375-a5be-57a0ac2ae48c": 35,
+    "e58d5208-a9c1-d864-c415-f14ae1737e0f": 45,
+    "ea22f15e-2bd2-a818-00ed-8513c4f96e8d": 62,
+    "f1ba8093-cc76-9d04-f3bc-068a18eeba82": 69,
+    "fca138f4-e2d6-6db4-1fbc-3b93eb567ea8": 46
+  }
+}

@@ -1,0 +1,549 @@
+﻿{
+    "_note":  "Список станций. url — основной адрес, alternatives — запасные: если основной не заиграл, программа пробует их по порядку (MP3 вместо AAC+, другой хост, HLS).",
+    "updated":  "2026-11-15",
+    "stations":  [
+                     {
+                         "id":  15,
+                         "name":  "Радио Мелодия",
+                         "genre":  "Музыка",
+                         "url":  "http://stream128.melodiafm.spb.ru:8000/melodia128",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  16,
+                         "name":  "Радио Юность",
+                         "genre":  "Музыка",
+                         "url":  "http://icecast-vgtrk.cdnvideo.ru/unost_mp3_192kbps",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  17,
+                         "name":  "Радио Орфей",
+                         "genre":  "Музыка",
+                         "url":  "http://orfeyfm.hostingradio.ru:8034/orfeyfm128.mp3",
+                         "alternatives":  [
+                                              "http://orfeyfm.hostingradio.ru:8034/orfeyfm64.aacp",
+                                              "http://orfeyfm.hostingradio.ru:8034/orfeyfm32.aacp"
+                                          ]
+                     },
+                     {
+                         "id":  18,
+                         "name":  "Ретро FM",
+                         "genre":  "Музыка",
+                         "url":  "http://retro.hostingradio.ru:8043/retro256.mp3",
+                         "alternatives":  [
+                                              "http://retro.hostingradio.ru:8043/retro64.aacp",
+                                              "http://retro.hostingradio.ru:8043/retro32.aacp"
+                                          ]
+                     },
+                     {
+                         "id":  19,
+                         "name":  "Наше Радио",
+                         "genre":  "Музыка",
+                         "url":  "http://nashe1.hostingradio.ru/nashe-256",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  20,
+                         "name":  "Radio Record",
+                         "genre":  "Музыка",
+                         "url":  "http://radiorecord.hostingradio.ru/rr_main96.aacp",
+                         "alternatives":  [
+                                              "http://radiorecord.hostingradio.ru/rr_main64.aacp",
+                                              "http://radiorecord.hostingradio.ru/rr_main32.aacp"
+                                          ]
+                     },
+                     {
+                         "id":  21,
+                         "name":  "Авторадио",
+                         "genre":  "Музыка",
+                         "url":  "https://hls-01-gpm.hostingradio.ru/avtoradio495/playlist.m3u8",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  22,
+                         "name":  "Русское Радио",
+                         "genre":  "Музыка",
+                         "url":  "https://rusradio.hostingradio.ru/rusradio96.aacp",
+                         "alternatives":  [
+                                              "https://rusradio.hostingradio.ru/rusradio128.mp3",
+                                              "https://rusradio.hostingradio.ru/rusradio32.aacp"
+                                          ]
+                     },
+                     {
+                         "id":  23,
+                         "name":  "Дорожное радио",
+                         "genre":  "Музыка",
+                         "url":  "https://dorognoe.hostingradio.ru/radio",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  24,
+                         "name":  "Радио Ваня",
+                         "genre":  "Музыка",
+                         "url":  "https://icecast-radiovanya.cdnvideo.ru/radiovanya",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  25,
+                         "name":  "DFM",
+                         "genre":  "Музыка",
+                         "url":  "https://dfm.hostingradio.ru/dfm96.aacp",
+                         "alternatives":  [
+                                              "https://dfm.hostingradio.ru/dfm128.mp3",
+                                              "https://dfm.hostingradio.ru/dfm32.aacp"
+                                          ]
+                     },
+                     {
+                         "id":  26,
+                         "name":  "Радио ENERGY",
+                         "genre":  "Музыка",
+                         "url":  "http://101.ru/api/channel/getServers/99/channel/MP3/64,256/dataFormat/mobile",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  27,
+                         "name":  "Радио Шансон",
+                         "genre":  "Музыка",
+                         "url":  "https://chanson.hostingradio.ru:8041/chanson256.mp3",
+                         "alternatives":  [
+                                              "https://chanson.hostingradio.ru:8041/chanson64.mp3",
+                                              "https://chanson.hostingradio.ru:8041/chanson32.aacp"
+                                          ]
+                     },
+                     {
+                         "id":  28,
+                         "name":  "Хит FM",
+                         "genre":  "Музыка",
+                         "url":  "https://hitfm.hostingradio.ru/hitfm96.aacp",
+                         "alternatives":  [
+                                              "https://hitfm.hostingradio.ru/hitfm128.mp3",
+                                              "https://hitfm.hostingradio.ru/hitfm32.aacp"
+                                          ]
+                     },
+                     {
+                         "id":  29,
+                         "name":  "Relax FM",
+                         "genre":  "Музыка",
+                         "url":  "http://101.ru/api/channel/getServers/200/channel/MP3/64,256/dataFormat/mobile",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  30,
+                         "name":  "Детское радио",
+                         "genre":  "Музыка",
+                         "url":  "http://101.ru/api/channel/getServers/199/channel/MP3/64,256/dataFormat/mobile",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  31,
+                         "name":  "Юмор FM",
+                         "genre":  "Музыка",
+                         "url":  "http://101.ru/api/channel/getServers/102/channel/MP3/64,256/dataFormat/mobile",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  32,
+                         "name":  "Радио Монте-Карло",
+                         "genre":  "Музыка",
+                         "url":  "https://montecarlo.hostingradio.ru/montecarlo96.aacp",
+                         "alternatives":  [
+                                              "https://montecarlo.hostingradio.ru/montecarlo128.mp3",
+                                              "https://montecarlo.hostingradio.ru/montecarlo32.aacp",
+                                              "https://hls-01-montecarlo.hostingradio.ru/montecarlo/playlist.m3u8"
+                                          ]
+                     },
+                     {
+                         "id":  33,
+                         "name":  "Радио 7 на семи холмах",
+                         "genre":  "Музыка",
+                         "url":  "https://radio7.hostingradio.ru:8040/radio7256.mp3",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  34,
+                         "name":  "Новое Радио",
+                         "genre":  "Музыка",
+                         "url":  "https://icecast-newradio.cdnvideo.ru/newradio3",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  35,
+                         "name":  "Европа Плюс",
+                         "genre":  "Музыка",
+                         "url":  "https://ep256.hostingradio.ru:8052/europaplus256.mp3",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  36,
+                         "name":  "Супердискотека 90-х",
+                         "genre":  "Музыка",
+                         "url":  "https://radiorecord.hostingradio.ru/sd9096.aacp",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  37,
+                         "name":  "Пи FM",
+                         "genre":  "Музыка",
+                         "url":  "https://cdn.pifm.ru/mp3",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  38,
+                         "name":  "Пионер FM",
+                         "genre":  "Музыка",
+                         "url":  "https://ppr.status-media.ru/ppr128.mp3",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  39,
+                         "name":  "Радио Maximum",
+                         "genre":  "Музыка",
+                         "url":  "https://maximum.hostingradio.ru/maximum128.mp3",
+                         "alternatives":  [
+                                              "https://maximum.hostingradio.ru/maximum96.aacp",
+                                              "https://maximum.hostingradio.ru/maximum32.aacp"
+                                          ]
+                     },
+                     {
+                         "id":  40,
+                         "name":  "Радио Romantika",
+                         "genre":  "Музыка",
+                         "url":  "http://101.ru/api/channel/getServers/101/channel/MP3/128/dataFormat/mobile",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  41,
+                         "name":  "Радио для двоих",
+                         "genre":  "Музыка",
+                         "url":  "https://icecast-radiofortwo.cdnvideo.ru/radiofortwo",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  42,
+                         "name":  "Радио Шоколад",
+                         "genre":  "Музыка",
+                         "url":  "https://choco.hostingradio.ru:10010/fm",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  43,
+                         "name":  "Свое FM",
+                         "genre":  "Музыка",
+                         "url":  "https://r163-172-168-211.relay.radiotoolkit.com:30003/svoefm",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  44,
+                         "name":  "Радио Ultra",
+                         "genre":  "Музыка",
+                         "url":  "https://nashe1.hostingradio.ru/ultra-256",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  45,
+                         "name":  "Маруся FM",
+                         "genre":  "Музыка",
+                         "url":  "https://radio-holding.ru:9433/marusya_default",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  46,
+                         "name":  "Радио Русский Рок",
+                         "genre":  "Музыка",
+                         "url":  "https://rr-russkijrok.hostingradio.ru/russkijrok96.aacp",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  47,
+                         "name":  "Rock Радио",
+                         "genre":  "Музыка",
+                         "url":  "https://radiorecord.hostingradio.ru/rock96.aacp",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  48,
+                         "name":  "Хорошее Радио",
+                         "genre":  "Музыка",
+                         "url":  "https://hr.amgradio.ru/Horoshee",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  49,
+                         "name":  "Радио Русские Песни",
+                         "genre":  "Музыка",
+                         "url":  "https://listen.rusongs.ru/ru-mp3-128",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  50,
+                         "name":  "Радио Искатель",
+                         "genre":  "Музыка",
+                         "url":  "https://iskatel.hostingradio.ru:8015/iskatel-128.mp3",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  51,
+                         "name":  "Радио Дача",
+                         "genre":  "Музыка",
+                         "url":  "https://microit2.n340.com:8443/VgMv0WV17ZVx1uuo_14_dacha_64",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  52,
+                         "name":  "Жара FM",
+                         "genre":  "Музыка",
+                         "url":  "https://zharafm.hostingradio.ru/zharafm32.aacp",
+                         "alternatives":  [
+                                              "https://zharafm.hostingradio.ru/zharafm256.mp3"
+                                          ]
+                     },
+                     {
+                         "id":  53,
+                         "name":  "STUDIO 21",
+                         "genre":  "Музыка",
+                         "url":  "https://stream.studio21.ru/studio2132.aacp",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  54,
+                         "name":  "Comedy Radio",
+                         "genre":  "Музыка",
+                         "url":  "https://gpm.hostingradio.ru/comedyradio32.aacp",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  55,
+                         "name":  "Like FM",
+                         "genre":  "Музыка",
+                         "url":  "https://srv01.gpmradio.ru/stream/air/aac/64/219",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  56,
+                         "name":  "Love Radio",
+                         "genre":  "Музыка",
+                         "url":  "https://microit2.n340.com:8443/VgMv0WV17ZVx1uuo_12_love_64",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  57,
+                         "name":  "Радио JAZZ",
+                         "genre":  "Музыка",
+                         "url":  "https://nashe1.hostingradio.ru/jazz32.aacp",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  58,
+                         "name":  "Rock FM",
+                         "genre":  "Музыка",
+                         "url":  "https://nashe1.hostingradio.ru/rock32.aacp",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  60,
+                         "name":  "Радио Юнитон",
+                         "genre":  "Музыка",
+                         "url":  "https://online.uniton.ru/uniton",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  1,
+                         "name":  "Радио России",
+                         "genre":  "Эфир",
+                         "url":  "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_192kbps",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  2,
+                         "name":  "Радио Маяк",
+                         "genre":  "Эфир",
+                         "url":  "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_192kbps",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  3,
+                         "name":  "Вести FM",
+                         "genre":  "Эфир",
+                         "url":  "http://icecast.vgtrk.cdnvideo.ru/vestifm_mp3_192kbps",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  4,
+                         "name":  "Радио Спутник",
+                         "genre":  "Эфир",
+                         "url":  "https://icecast-rian.cdnvideo.ru/voicerus",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  5,
+                         "name":  "Радио Культура",
+                         "genre":  "Эфир",
+                         "url":  "http://icecast.vgtrk.cdnvideo.ru/kulturafm_mp3_192kbps",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  6,
+                         "name":  "Комсомольская правда",
+                         "genre":  "Эфир",
+                         "url":  "http://kpradio.hostingradio.ru:8000/russia.radiokp128.mp3",
+                         "alternatives":  [
+                                              "http://kpradio.hostingradio.ru:8000/russia.radiokp64.mp3",
+                                              "http://kpradio.hostingradio.ru:8000/russia.radiokp32.mp3"
+                                          ]
+                     },
+                     {
+                         "id":  7,
+                         "name":  "Коммерсантъ FM",
+                         "genre":  "Эфир",
+                         "url":  "http://kommersant77.hostingradio.ru:8016/kommersant128.mp3",
+                         "alternatives":  [
+                                              "http://kommersant77.hostingradio.ru:8016/kommersant64.mp3",
+                                              "http://kommersant77.hostingradio.ru:8016/kommersant32.mp3"
+                                          ]
+                     },
+                     {
+                         "id":  8,
+                         "name":  "Говорит Москва",
+                         "genre":  "Эфир",
+                         "url":  "http://video.govoritmoskva.ru:8880/rufm.mp3",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  9,
+                         "name":  "Бизнес FM",
+                         "genre":  "Эфир",
+                         "url":  "https://bfm.hostingradio.ru:9075/fm",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  10,
+                         "name":  "Радио Книга",
+                         "genre":  "Эфир",
+                         "url":  "https://bookradio.hostingradio.ru:8069/fm",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  12,
+                         "name":  "Радио Звезда",
+                         "genre":  "Эфир",
+                         "url":  "https://icecast-zvezda.mediacdn.ru/radio/zvezda/zvezda_128",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  13,
+                         "name":  "Радио Мир",
+                         "genre":  "Эфир",
+                         "url":  "https://icecast-mirtv.cdnvideo.ru/radio_mir128",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  14,
+                         "name":  "Радио Москвы",
+                         "genre":  "Эфир",
+                         "url":  "https://icecast-vgtrk.cdnvideo.ru/moscowtalk128",
+                         "alternatives":  [
+
+                                          ]
+                     },
+                     {
+                         "id":  59,
+                         "name":  "Серебряный Дождь",
+                         "genre":  "Эфир",
+                         "url":  "https://silverrain.hostingradio.ru/silver32.aacp",
+                         "alternatives":  [
+                                              "https://silverrain.hostingradio.ru/silver128.mp3"
+                                          ]
+                     }
+                 ]
+}

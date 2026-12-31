@@ -1,0 +1,14 @@
+{
+  "schema": "sia.radio.stream-cache/2",
+  "note": "адрес, который заиграл у станции в прошлый раз; с него начинаем в следующий",
+  "updated": "2026-11-15",
+  "stations": {
+    "1f22e5c8-18ce-336a-42bd-0ec94eb69b9e": "https://montecarlo.hostingradio.ru/montecarlo128.mp3",
+    "6275f349-8791-c2a5-9c2a-8d76f165a3ac": "http://stream128.melodiafm.spb.ru:8000/melodia128",
+    "32e44c48-2c3d-aa49-acef-5f297cb26240": "https://ep256.hostingradio.ru:8052/europaplus256.mp3",
+    "d3ffd89a-825f-218f-5efd-79dffd38fbbf": "https://chanson.hostingradio.ru:8041/chanson256.mp3",
+    "ea22f15e-2bd2-a818-00ed-8513c4f96e8d": "http://retro.hostingradio.ru:8043/retro256.mp3",
+    "f1ba8093-cc76-9d04-f3bc-068a18eeba82": "http://101.ru/api/channel/getServers/99/channel/MP3/64,256/dataFormat/mobile",
+    "e17c282c-c930-0375-a5be-57a0ac2ae48c": "http://kpradio.hostingradio.ru:8000/russia.radiokp128.mp3"
+  }
+}

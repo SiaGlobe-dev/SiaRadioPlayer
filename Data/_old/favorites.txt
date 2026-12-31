@@ -1,0 +1,12 @@
+1;Радио России;Эфир;http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_192kbps
+3;Вести FM;Эфир;http://icecast.vgtrk.cdnvideo.ru/vestifm_mp3_192kbps
+6;Комсомольская правда;Эфир;http://kpradio.hostingradio.ru:8000/russia.radiokp128.mp3
+7;Коммерсантъ FM;Эфир;http://kommersant77.hostingradio.ru:8016/kommersant128.mp3
+15;Радио Мелодия;Музыка;http://stream128.melodiafm.spb.ru:8000/melodia128
+18;Ретро FM;Музыка;http://retro.hostingradio.ru:8043/retro256.mp3
+22;Русское Радио;Музыка;https://rusradio.hostingradio.ru/rusradio96.aacp
+25;DFM;Музыка;https://dfm.hostingradio.ru/dfm96.aacp
+26;Радио ENERGY;Музыка;http://101.ru/api/channel/getServers/99/channel/MP3/64,256/dataFormat/mobile
+27;Радио Шансон;Музыка;https://chanson.hostingradio.ru:8041/chanson256.mp3
+32;Радио Монте-Карло;Музыка;https://montecarlo.hostingradio.ru/montecarlo96.aacp
+35;Европа Плюс;Музыка;https://ep256.hostingradio.ru:8052/europaplus256.mp3

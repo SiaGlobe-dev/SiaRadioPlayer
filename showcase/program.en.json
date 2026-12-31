@@ -1,0 +1,27 @@
+{
+  "schema": "sia.showcase/1",
+  "id": "SiaRadioPlayer",
+  "lang": "en",
+  "title": "SiaRadioPlayer — internet radio",
+  "summary": "Station catalogue with favourites, BASS audio player, volume, log and tray. SiaGlobe.UI.Kit shell.",
+  "description": [
+    {
+      "title": "Станции и эфир",
+      "text": "Каталог станций, поиск по названию, избранные и громкость."
+    },
+    {
+      "title": "Стандартная оболочка",
+      "text": "Темы, языки, трей и обновление через SiaSetup."
+    }
+  ],
+  "features": [
+    "Каталог станций",
+    "Избранное",
+    "Аудиоплеер BASS",
+    "Громкость",
+    "Трей"
+  ],
+  "themes": [
+    "luma-1"
+  ]
+}

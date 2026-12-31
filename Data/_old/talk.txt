@@ -1,0 +1,14 @@
+﻿1;Радио России;Эфир;http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_192kbps
+2;Радио Маяк;Эфир;http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_192kbps
+3;Вести FM;Эфир;http://icecast.vgtrk.cdnvideo.ru/vestifm_mp3_192kbps
+4;Радио Спутник;Эфир;https://icecast-rian.cdnvideo.ru/voicerus
+5;Радио Культура;Эфир;http://icecast.vgtrk.cdnvideo.ru/kulturafm_mp3_192kbps
+6;Комсомольская правда;Эфир;http://kpradio.hostingradio.ru:8000/russia.radiokp128.mp3
+7;Коммерсантъ FM;Эфир;http://kommersant77.hostingradio.ru:8016/kommersant128.mp3
+8;Говорит Москва;Эфир;http://video.govoritmoskva.ru:8880/rufm.mp3
+9;Бизнес FM;Эфир;https://bfm.hostingradio.ru:9075/fm
+10;Радио Книга;Эфир;https://bookradio.hostingradio.ru:8069/fm
+12;Радио Звезда;Эфир;https://icecast-zvezda.mediacdn.ru/radio/zvezda/zvezda_128
+13;Радио Мир;Эфир;https://icecast-mirtv.cdnvideo.ru/radio_mir128
+14;Радио Москвы;Эфир;https://icecast-vgtrk.cdnvideo.ru/moscowtalk128
+59;Серебряный Дождь;Эфир;https://silverrain.hostingradio.ru/silver32.aacp

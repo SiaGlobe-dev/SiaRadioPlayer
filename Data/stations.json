@@ -1,0 +1,1101 @@
+﻿{
+    "schema":  "sia.radio.stations/2",
+    "updated":  "2026-11-15",
+    "note":  "id — ГУИД станции; legacyId — прежний номер; streams — адреса: первый главный, остальные запасные",
+    "stations":  [
+                     {
+                         "id":  "6275f349-8791-c2a5-9c2a-8d76f165a3ac",
+                         "legacyId":  15,
+                         "name":  "Радио Мелодия",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\6275f349-8791-c2a5-9c2a-8d76f165a3ac.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://stream128.melodiafm.spb.ru:8000/melodia128",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "e58d5208-a9c1-d864-c415-f14ae1737e0f",
+                         "legacyId":  16,
+                         "name":  "Радио Юность",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\e58d5208-a9c1-d864-c415-f14ae1737e0f.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://icecast-vgtrk.cdnvideo.ru/unost_mp3_192kbps",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "f2b08a5f-4181-58b6-effd-1234da25a101",
+                         "legacyId":  17,
+                         "name":  "Радио Орфей",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\f2b08a5f-4181-58b6-effd-1234da25a101.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://orfeyfm.hostingradio.ru:8034/orfeyfm128.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  128,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "http://orfeyfm.hostingradio.ru:8034/orfeyfm64.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  64,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "http://orfeyfm.hostingradio.ru:8034/orfeyfm32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "ea22f15e-2bd2-a818-00ed-8513c4f96e8d",
+                         "legacyId":  18,
+                         "name":  "Ретро FM",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\ea22f15e-2bd2-a818-00ed-8513c4f96e8d.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://retro.hostingradio.ru:8043/retro256.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  256,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "http://retro.hostingradio.ru:8043/retro64.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  64,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "http://retro.hostingradio.ru:8043/retro32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "fe140265-790e-0226-cefa-6bdd7cbc51bb",
+                         "legacyId":  19,
+                         "name":  "Наше Радио",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\fe140265-790e-0226-cefa-6bdd7cbc51bb.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://nashe1.hostingradio.ru/nashe-256",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "d6034508-9f5d-102e-e6fb-9b61619c127c",
+                         "legacyId":  20,
+                         "name":  "Radio Record",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\d6034508-9f5d-102e-e6fb-9b61619c127c.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://radiorecord.hostingradio.ru/rr_main96.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  96,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "http://radiorecord.hostingradio.ru/rr_main64.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  64,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "http://radiorecord.hostingradio.ru/rr_main32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "d0d05a35-0917-603b-514b-df12bfb5ea5f",
+                         "legacyId":  21,
+                         "name":  "Авторадио",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\d0d05a35-0917-603b-514b-df12bfb5ea5f.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://hls-01-gpm.hostingradio.ru/avtoradio495/playlist.m3u8",
+                                             "kind":  "hls",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "fa0c33cd-a468-b6bb-55da-0bcbb2d5de98",
+                         "legacyId":  22,
+                         "name":  "Русское Радио",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\fa0c33cd-a468-b6bb-55da-0bcbb2d5de98.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://rusradio.hostingradio.ru/rusradio96.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  96,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "https://rusradio.hostingradio.ru/rusradio128.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  128,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "https://rusradio.hostingradio.ru/rusradio32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "a28d909f-b986-b968-6054-b0fbf7827dc4",
+                         "legacyId":  23,
+                         "name":  "Дорожное радио",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\a28d909f-b986-b968-6054-b0fbf7827dc4.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://dorognoe.hostingradio.ru/radio",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "ea9d3266-b9bc-c77e-1a7a-b0217cafc7a5",
+                         "legacyId":  24,
+                         "name":  "Радио Ваня",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\ea9d3266-b9bc-c77e-1a7a-b0217cafc7a5.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://icecast-radiovanya.cdnvideo.ru/radiovanya",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "1757b97f-ee1a-43e6-e6c3-7f9bb6402987",
+                         "legacyId":  25,
+                         "name":  "DFM",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\1757b97f-ee1a-43e6-e6c3-7f9bb6402987.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://dfm.hostingradio.ru/dfm96.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  96,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "https://dfm.hostingradio.ru/dfm128.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  128,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "https://dfm.hostingradio.ru/dfm32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "f1ba8093-cc76-9d04-f3bc-068a18eeba82",
+                         "legacyId":  26,
+                         "name":  "Радио ENERGY",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\f1ba8093-cc76-9d04-f3bc-068a18eeba82.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://101.ru/api/channel/getServers/99/channel/MP3/64,256/dataFormat/mobile",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "d3ffd89a-825f-218f-5efd-79dffd38fbbf",
+                         "legacyId":  27,
+                         "name":  "Радио Шансон",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\d3ffd89a-825f-218f-5efd-79dffd38fbbf.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://chanson.hostingradio.ru:8041/chanson256.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  256,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "https://chanson.hostingradio.ru:8041/chanson64.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  64,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "https://chanson.hostingradio.ru:8041/chanson32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "dd7ba047-4d8c-1c1b-9ae9-8619ff047ddd",
+                         "legacyId":  28,
+                         "name":  "Хит FM",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\dd7ba047-4d8c-1c1b-9ae9-8619ff047ddd.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://hitfm.hostingradio.ru/hitfm96.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  96,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "https://hitfm.hostingradio.ru/hitfm128.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  128,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "https://hitfm.hostingradio.ru/hitfm32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "38558f6c-0484-5294-af98-e2c29c98e339",
+                         "legacyId":  29,
+                         "name":  "Relax FM",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\38558f6c-0484-5294-af98-e2c29c98e339.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://101.ru/api/channel/getServers/200/channel/MP3/64,256/dataFormat/mobile",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "79b4c576-f96e-65eb-40f3-90e45c0dc802",
+                         "legacyId":  30,
+                         "name":  "Детское радио",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\79b4c576-f96e-65eb-40f3-90e45c0dc802.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://101.ru/api/channel/getServers/199/channel/MP3/64,256/dataFormat/mobile",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "1e689bee-f441-777f-8440-509cea2b7f49",
+                         "legacyId":  31,
+                         "name":  "Юмор FM",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\1e689bee-f441-777f-8440-509cea2b7f49.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://101.ru/api/channel/getServers/102/channel/MP3/64,256/dataFormat/mobile",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "1f22e5c8-18ce-336a-42bd-0ec94eb69b9e",
+                         "legacyId":  32,
+                         "name":  "Радио Монте-Карло",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\1f22e5c8-18ce-336a-42bd-0ec94eb69b9e.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://montecarlo.hostingradio.ru/montecarlo96.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  96,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "https://montecarlo.hostingradio.ru/montecarlo128.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  128,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "https://montecarlo.hostingradio.ru/montecarlo32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "https://hls-01-montecarlo.hostingradio.ru/montecarlo/playlist.m3u8",
+                                             "kind":  "hls",
+                                             "bitrate":  0,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "252a9a79-31b9-7c78-6d23-f3931911dc84",
+                         "legacyId":  33,
+                         "name":  "Радио 7 на семи холмах",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\252a9a79-31b9-7c78-6d23-f3931911dc84.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://radio7.hostingradio.ru:8040/radio7256.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  256,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "44a8782c-be72-926a-db1f-d8df2609582e",
+                         "legacyId":  34,
+                         "name":  "Новое Радио",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\44a8782c-be72-926a-db1f-d8df2609582e.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://icecast-newradio.cdnvideo.ru/newradio3",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "32e44c48-2c3d-aa49-acef-5f297cb26240",
+                         "legacyId":  35,
+                         "name":  "Европа Плюс",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\32e44c48-2c3d-aa49-acef-5f297cb26240.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://ep256.hostingradio.ru:8052/europaplus256.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  256,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "057412cd-7a7f-c0da-d2ef-00b131d463cc",
+                         "legacyId":  36,
+                         "name":  "Супердискотека 90-х",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\057412cd-7a7f-c0da-d2ef-00b131d463cc.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://radiorecord.hostingradio.ru/sd9096.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  96,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "c3a8b478-3c41-65fb-5078-8de6d172ae0f",
+                         "legacyId":  37,
+                         "name":  "Пи FM",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\c3a8b478-3c41-65fb-5078-8de6d172ae0f.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://cdn.pifm.ru/mp3",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "0bce49ac-8b82-035a-67ac-a4b2b39c5f66",
+                         "legacyId":  38,
+                         "name":  "Пионер FM",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\0bce49ac-8b82-035a-67ac-a4b2b39c5f66.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://ppr.status-media.ru/ppr128.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  128,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "01f48272-21bc-4357-9592-e29129ccde39",
+                         "legacyId":  39,
+                         "name":  "Радио Maximum",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\01f48272-21bc-4357-9592-e29129ccde39.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://maximum.hostingradio.ru/maximum128.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  128,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "https://maximum.hostingradio.ru/maximum96.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  96,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "https://maximum.hostingradio.ru/maximum32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "fa77d940-9dff-6740-7ce9-32dacb1fdfed",
+                         "legacyId":  40,
+                         "name":  "Радио Romantika",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\fa77d940-9dff-6740-7ce9-32dacb1fdfed.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://101.ru/api/channel/getServers/101/channel/MP3/128/dataFormat/mobile",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "0f309bf9-6aae-8276-0d6b-567cc7c2e1f2",
+                         "legacyId":  41,
+                         "name":  "Радио для двоих",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\0f309bf9-6aae-8276-0d6b-567cc7c2e1f2.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://icecast-radiofortwo.cdnvideo.ru/radiofortwo",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "98bfbf26-a5bb-6077-12d5-7d5f7b01e451",
+                         "legacyId":  42,
+                         "name":  "Радио Шоколад",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\98bfbf26-a5bb-6077-12d5-7d5f7b01e451.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://choco.hostingradio.ru:10010/fm",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "db09882e-e54c-3879-1664-f3e59e57ea89",
+                         "legacyId":  43,
+                         "name":  "Свое FM",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\db09882e-e54c-3879-1664-f3e59e57ea89.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://r163-172-168-211.relay.radiotoolkit.com:30003/svoefm",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "34c875ef-1b67-9400-2d34-df9caf32868b",
+                         "legacyId":  44,
+                         "name":  "Радио Ultra",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\34c875ef-1b67-9400-2d34-df9caf32868b.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://nashe1.hostingradio.ru/ultra-256",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "6e104de2-55a0-fee2-9447-7bb2f4796ded",
+                         "legacyId":  45,
+                         "name":  "Маруся FM",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\6e104de2-55a0-fee2-9447-7bb2f4796ded.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://radio-holding.ru:9433/marusya_default",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "b37b1cf7-3501-cb2d-a912-7f320fb45fae",
+                         "legacyId":  46,
+                         "name":  "Радио Русский Рок",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\b37b1cf7-3501-cb2d-a912-7f320fb45fae.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://rr-russkijrok.hostingradio.ru/russkijrok96.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  96,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "467db5a9-d7d9-29f8-c4fa-47ca41ba5230",
+                         "legacyId":  47,
+                         "name":  "Rock Радио",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\467db5a9-d7d9-29f8-c4fa-47ca41ba5230.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://radiorecord.hostingradio.ru/rock96.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  96,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "c2f6eac0-1ad9-6a63-25f7-e4c4c98955df",
+                         "legacyId":  48,
+                         "name":  "Хорошее Радио",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\c2f6eac0-1ad9-6a63-25f7-e4c4c98955df.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://hr.amgradio.ru/Horoshee",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "2e8cbc7c-e8b9-dbe9-d4f4-2c5bebdb1714",
+                         "legacyId":  49,
+                         "name":  "Радио Русские Песни",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\2e8cbc7c-e8b9-dbe9-d4f4-2c5bebdb1714.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://listen.rusongs.ru/ru-mp3-128",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "4c7d84c8-b41f-24de-368f-0eac706b5372",
+                         "legacyId":  50,
+                         "name":  "Радио Искатель",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\4c7d84c8-b41f-24de-368f-0eac706b5372.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://iskatel.hostingradio.ru:8015/iskatel-128.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  128,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "f6b667f8-c79b-5eb1-58ea-63ee10363aa6",
+                         "legacyId":  51,
+                         "name":  "Радио Дача",
+                         "genre":  "Музыка",
+                         "cover":  "Stations\\f6b667f8-c79b-5eb1-58ea-63ee10363aa6.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://microit2.n340.com:8443/VgMv0WV17ZVx1uuo_14_dacha_64",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "56915389-bbe5-009c-5380-042d888ec9ea",
+                         "legacyId":  52,
+                         "name":  "Жара FM",
+                         "genre":  "Музыка",
+                         "cover":  "",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://zharafm.hostingradio.ru/zharafm32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "https://zharafm.hostingradio.ru/zharafm256.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  256,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "be88eb7e-4b10-75b4-f2bb-40abfd6009c4",
+                         "legacyId":  53,
+                         "name":  "STUDIO 21",
+                         "genre":  "Музыка",
+                         "cover":  "",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://stream.studio21.ru/studio2132.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "f55fd798-6d56-35d1-4052-8b19779c1e71",
+                         "legacyId":  54,
+                         "name":  "Comedy Radio",
+                         "genre":  "Музыка",
+                         "cover":  "",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://gpm.hostingradio.ru/comedyradio32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "65bdda83-e54b-4e3b-b684-c23da8f1db62",
+                         "legacyId":  55,
+                         "name":  "Like FM",
+                         "genre":  "Музыка",
+                         "cover":  "",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://srv01.gpmradio.ru/stream/air/aac/64/219",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "7847d14a-d92c-cd0f-c913-452b86457bd2",
+                         "legacyId":  56,
+                         "name":  "Love Radio",
+                         "genre":  "Музыка",
+                         "cover":  "",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://microit2.n340.com:8443/VgMv0WV17ZVx1uuo_12_love_64",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "4f092fc8-a106-b13c-1d5e-dd346b9975ca",
+                         "legacyId":  57,
+                         "name":  "Радио JAZZ",
+                         "genre":  "Музыка",
+                         "cover":  "",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://nashe1.hostingradio.ru/jazz32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "0324d729-4a26-30f1-7e11-5301f7a24c99",
+                         "legacyId":  58,
+                         "name":  "Rock FM",
+                         "genre":  "Музыка",
+                         "cover":  "",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://nashe1.hostingradio.ru/rock32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "62481f74-4958-ea87-ac60-d2fe29c8d83d",
+                         "legacyId":  60,
+                         "name":  "Радио Юнитон",
+                         "genre":  "Музыка",
+                         "cover":  "",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://online.uniton.ru/uniton",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "fca138f4-e2d6-6db4-1fbc-3b93eb567ea8",
+                         "legacyId":  1,
+                         "name":  "Радио России",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\fca138f4-e2d6-6db4-1fbc-3b93eb567ea8.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://icecast.vgtrk.cdnvideo.ru/rrzonam_mp3_192kbps",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "e9012334-1f07-4b9f-8ce9-55fe220faecb",
+                         "legacyId":  2,
+                         "name":  "Радио Маяк",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\e9012334-1f07-4b9f-8ce9-55fe220faecb.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://icecast.vgtrk.cdnvideo.ru/mayakfm_mp3_192kbps",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "d36e0e03-67ca-51b0-a129-ba2f4ef73803",
+                         "legacyId":  3,
+                         "name":  "Вести FM",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\d36e0e03-67ca-51b0-a129-ba2f4ef73803.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://icecast.vgtrk.cdnvideo.ru/vestifm_mp3_192kbps",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "caae2832-787c-b06b-1569-0a52106eb785",
+                         "legacyId":  4,
+                         "name":  "Радио Спутник",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\caae2832-787c-b06b-1569-0a52106eb785.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://icecast-rian.cdnvideo.ru/voicerus",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "38be4275-cac8-934b-e359-4dec639c5e4a",
+                         "legacyId":  5,
+                         "name":  "Радио Культура",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\38be4275-cac8-934b-e359-4dec639c5e4a.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://icecast.vgtrk.cdnvideo.ru/kulturafm_mp3_192kbps",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "e17c282c-c930-0375-a5be-57a0ac2ae48c",
+                         "legacyId":  6,
+                         "name":  "Комсомольская правда",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\e17c282c-c930-0375-a5be-57a0ac2ae48c.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://kpradio.hostingradio.ru:8000/russia.radiokp128.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  128,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "http://kpradio.hostingradio.ru:8000/russia.radiokp64.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  64,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "http://kpradio.hostingradio.ru:8000/russia.radiokp32.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  32,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "a321b1e7-d279-23db-8c04-07f2680d5cbb",
+                         "legacyId":  7,
+                         "name":  "Коммерсантъ FM",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\a321b1e7-d279-23db-8c04-07f2680d5cbb.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://kommersant77.hostingradio.ru:8016/kommersant128.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  128,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "http://kommersant77.hostingradio.ru:8016/kommersant64.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  64,
+                                             "primary":  false
+                                         },
+                                         {
+                                             "url":  "http://kommersant77.hostingradio.ru:8016/kommersant32.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  32,
+                                             "primary":  false
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "67fd89ef-af79-141e-c41c-64dd833a9d1d",
+                         "legacyId":  8,
+                         "name":  "Говорит Москва",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\67fd89ef-af79-141e-c41c-64dd833a9d1d.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "http://video.govoritmoskva.ru:8880/rufm.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "98e17cdb-2edc-cfa8-cd52-da7bc05b3014",
+                         "legacyId":  9,
+                         "name":  "Бизнес FM",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\98e17cdb-2edc-cfa8-cd52-da7bc05b3014.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://bfm.hostingradio.ru:9075/fm",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "49d9d74f-f910-22a1-71b4-a599acc85551",
+                         "legacyId":  10,
+                         "name":  "Радио Книга",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\49d9d74f-f910-22a1-71b4-a599acc85551.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://bookradio.hostingradio.ru:8069/fm",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "1349f3ba-478c-018d-256e-764422ae30aa",
+                         "legacyId":  12,
+                         "name":  "Радио Звезда",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\1349f3ba-478c-018d-256e-764422ae30aa.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://icecast-zvezda.mediacdn.ru/radio/zvezda/zvezda_128",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "04c46cd0-c758-81da-6696-f1dab0c2aaa8",
+                         "legacyId":  13,
+                         "name":  "Радио Мир",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\04c46cd0-c758-81da-6696-f1dab0c2aaa8.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://icecast-mirtv.cdnvideo.ru/radio_mir128",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "04f23515-5557-d8cd-4721-bba9535cc185",
+                         "legacyId":  14,
+                         "name":  "Радио Москвы",
+                         "genre":  "Эфир",
+                         "cover":  "Stations\\04f23515-5557-d8cd-4721-bba9535cc185.jpg",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://icecast-vgtrk.cdnvideo.ru/moscowtalk128",
+                                             "kind":  "stream",
+                                             "bitrate":  0,
+                                             "primary":  true
+                                         }
+                                     ]
+                     },
+                     {
+                         "id":  "6acd6f06-08e9-48e9-04b7-0e8325086afd",
+                         "legacyId":  59,
+                         "name":  "Серебряный Дождь",
+                         "genre":  "Эфир",
+                         "cover":  "",
+                         "favorite":  false,
+                         "streams":  [
+                                         {
+                                             "url":  "https://silverrain.hostingradio.ru/silver32.aacp",
+                                             "kind":  "aacp",
+                                             "bitrate":  32,
+                                             "primary":  true
+                                         },
+                                         {
+                                             "url":  "https://silverrain.hostingradio.ru/silver128.mp3",
+                                             "kind":  "mp3",
+                                             "bitrate":  128,
+                                             "primary":  false
+                                         }
+                                     ]
+                     }
+                 ]
+}
