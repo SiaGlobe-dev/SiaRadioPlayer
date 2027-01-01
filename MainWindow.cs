@@ -46,7 +46,7 @@ public sealed class MainWindow : SiaShellWindow
     private readonly StackPanel _airPanel = new();
     private readonly LegacyVolumeSlider _playerVolume;
     private readonly LegacyVolumeSlider _systemVolume;
-    private readonly TextBlock _currentName = new(), _currentStar = new(), _statusText = new();
+    private readonly TextBlock _currentName = new(), _currentStar = new(), _statusText = new(), _outputDevice = new();
     private readonly TextBlock _listenIcon = new(), _listenLabel = new();
     private readonly TextBlock _musicTitle = new(), _airTitle = new();
     private readonly TextBlock _autostartLabel = new(), _autostartGlyph = new();
@@ -56,9 +56,11 @@ public sealed class MainWindow : SiaShellWindow
     private readonly TextBlock _levelNumber = new();
     private readonly Button _listenButton = new(), _stopButton = new();
     private DispatcherTimer? _meters;
+    private DispatcherTimer? _deviceWatch;
     private System.Net.HttpListener? _http;
     private Station? _selected;
     private bool _paused, _busy, _autostart;
+    private bool _deviceQueryBusy;
     private int _playerValue = 100;
     private int _initialSystemValue = 50;
     private string _lastStationId = "";
@@ -108,6 +110,10 @@ public sealed class MainWindow : SiaShellWindow
             _meters = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
             _meters.Tick += (_, _) => UpdateMeters();
             _meters.Start();
+            _deviceWatch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            _deviceWatch.Tick += (_, _) => _ = RefreshOutputDeviceAsync();
+            _deviceWatch.Start();
+            _ = RefreshOutputDeviceAsync();
             try
             {
                 int actual = await Task.Run(() => _system.Get());
@@ -182,7 +188,7 @@ public sealed class MainWindow : SiaShellWindow
 
     private Control BuildCurrentStationBar()
     {
-        var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"), ColumnSpacing = 10, Height = 46 };
+        var bar = new Grid { Height = 46 };
         _currentStar.Text = "★";
         _currentStar.FontFamily = new FontFamily("Segoe UI Symbol");
         _currentStar.FontSize = 22;
@@ -190,13 +196,26 @@ public sealed class MainWindow : SiaShellWindow
         _currentStar.Cursor = new Cursor(StandardCursorType.Hand);
         _currentStar.Foreground = Brush("#F4B400");
         _currentStar.Margin = new Thickness(2, 0, 0, 0);
-        Grid.SetColumn(_currentStar, 0);
         _currentName.FontSize = 24;
         _currentName.FontWeight = FontWeight.Bold;
         _currentName.Foreground = Navy;
         _currentName.VerticalAlignment = VerticalAlignment.Center;
         _currentName.TextTrimming = TextTrimming.CharacterEllipsis;
-        Grid.SetColumn(_currentName, 1);
+        var station = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
+        station.Children.Add(_currentStar);
+        station.Children.Add(_currentName);
+
+        // Временно, для проверки: обычным текстом по центру строки — фактическое устройство вывода звука.
+        _outputDevice.Text = "—";
+        _outputDevice.FontSize = 16;
+        _outputDevice.FontWeight = FontWeight.Normal;
+        _outputDevice.Foreground = Navy;
+        _outputDevice.HorizontalAlignment = HorizontalAlignment.Center;
+        _outputDevice.TextAlignment = TextAlignment.Center;
+        _outputDevice.VerticalAlignment = VerticalAlignment.Center;
+        _outputDevice.TextTrimming = TextTrimming.CharacterEllipsis;
+        _outputDevice.MaxWidth = 430;
+        _outputDevice.Margin = new Thickness(16, 0, 16, 0);
 
         _listenIcon.FontFamily = new FontFamily("Segoe UI Symbol");
         _listenIcon.FontSize = 17;
@@ -222,11 +241,23 @@ public sealed class MainWindow : SiaShellWindow
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
         actions.Children.Add(_listenButton);
         actions.Children.Add(_stopButton);
-        Grid.SetColumn(actions, 3);
-        bar.Children.Add(_currentStar);
-        bar.Children.Add(_currentName);
+        bar.Children.Add(station);
+        bar.Children.Add(_outputDevice);
         bar.Children.Add(actions);
         return bar;
+    }
+
+    private async Task RefreshOutputDeviceAsync()
+    {
+        if (_deviceQueryBusy) return;
+        _deviceQueryBusy = true;
+        try
+        {
+            string device = await Task.Run(() => _system.DeviceName);
+            _outputDevice.Text = string.IsNullOrWhiteSpace(device) ? "—" : device;
+        }
+        catch { _outputDevice.Text = "—"; }
+        finally { _deviceQueryBusy = false; }
     }
 
     private static void StyleTransportButton(Button button, string color, double width)
@@ -693,6 +724,7 @@ public sealed class MainWindow : SiaShellWindow
             ["playing"] = _audio.IsPlaying, ["paused"] = _paused,
             ["playing_station"] = _audio.CurrentStationName,
             ["volume"] = _playerValue, ["system_volume"] = _systemVolume.Value,
+            ["output_device"] = _outputDevice.Text,
             ["level"] = Math.Round(Math.Clamp(_audio.ReadAudioLevel(), 0, 1) * 100),
             ["buffer"] = Math.Round(Math.Clamp(_audio.ReadBufferLevel(), 0, 1) * 100),
             ["autostart"] = _autostart, ["last_station"] = _lastStationId
@@ -856,6 +888,7 @@ public sealed class MainWindow : SiaShellWindow
     public void StopWork()
     {
         _meters?.Stop();
+        _deviceWatch?.Stop();
         try { _http?.Stop(); } catch { }
         _http = null;
         _audio.Dispose();
