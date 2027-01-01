@@ -43,12 +43,13 @@ public sealed class MainWindow : SiaShellWindow
     private readonly Dictionary<string, Bitmap?> _covers = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Border> _rowCards = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, TextBlock> _rowStars = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<Action<RadioPalette>> _painters = new();
     private readonly StackPanel _musicPanel = new();
     private readonly StackPanel _airPanel = new();
     private readonly LegacyVolumeSlider _playerVolume;
     private readonly LegacyVolumeSlider _systemVolume;
     private readonly TextBlock _currentName = new(), _currentStar = new(), _statusText = new(), _outputDevice = new();
-    private readonly TextBlock _listenIcon = new(), _listenLabel = new();
+    private readonly TextBlock _listenIcon = new(), _listenLabel = new(), _stopIcon = new(), _stopLabel = new();
     private readonly TextBlock _musicTitle = new(), _airTitle = new();
     private readonly TextBlock _autostartLabel = new(), _autostartGlyph = new();
     private readonly Border _autostartBox = new();
@@ -56,6 +57,7 @@ public sealed class MainWindow : SiaShellWindow
     private readonly Border _bufferTrack = new(), _bufferFill = new();
     private readonly TextBlock _levelNumber = new();
     private readonly Button _listenButton = new(), _stopButton = new();
+    private RadioPalette _palette;
     private DispatcherTimer? _meters;
     private DispatcherTimer? _deviceWatch;
     private System.Net.HttpListener? _http;
@@ -76,6 +78,7 @@ public sealed class MainWindow : SiaShellWindow
         _favorites = new FileFavorites(new FileLogger());
         _system = new WindowsSystemVolume(new FileLogger());
         ReadSettings();
+        _palette = RadioPalette.For(runtime.State.ThemeId);
         _playerVolume = new LegacyVolumeSlider(host["radio.player_volume"], true, _playerValue);
         _systemVolume = new LegacyVolumeSlider(host["radio.system_volume"], false, _initialSystemValue);
 
@@ -86,6 +89,8 @@ public sealed class MainWindow : SiaShellWindow
         MinWidth = 1080;
         MinHeight = 740;
         Body = BuildBody();
+        _playerVolume.ApplyTheme(_palette);
+        _systemVolume.ApplyTheme(_palette);
         ApplyTexts();
         WireAudio();
 
@@ -129,12 +134,21 @@ public sealed class MainWindow : SiaShellWindow
     protected override void OnRuntimeChanged()
     {
         base.OnRuntimeChanged();
+        _palette = RadioPalette.For(Runtime.State.ThemeId);
+        foreach (var paint in _painters) paint(_palette);
+        _playerVolume.ApplyTheme(_palette);
+        _systemVolume.ApplyTheme(_palette);
+        PopulateLists();
+        UpdateHeaderState();
+        UpdateAutostartCheck();
         ApplyTexts();
     }
 
-    private static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
-    private static readonly IBrush White = new SolidColorBrush(Color.Parse("#FFFFFF"));
-    private static readonly IBrush Navy = new SolidColorBrush(Color.Parse("#0F2340"));
+    private void Paint(Action<RadioPalette> apply)
+    {
+        _painters.Add(apply);
+        apply(_palette);
+    }
 
     private void ReadSettings()
     {
@@ -168,7 +182,8 @@ public sealed class MainWindow : SiaShellWindow
 
     private Control BuildBody()
     {
-        var root = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Background = Brush("#F2F5FA") };
+        var root = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
+        Paint(p => root.Background = p.PageBg);
         var workspace = new Grid
         {
             RowDefinitions = new RowDefinitions("Auto,*"), RowSpacing = 8,
@@ -196,11 +211,11 @@ public sealed class MainWindow : SiaShellWindow
         _currentStar.FontSize = 22;
         _currentStar.VerticalAlignment = VerticalAlignment.Center;
         _currentStar.Cursor = new Cursor(StandardCursorType.Hand);
-        _currentStar.Foreground = Brush("#F4B400");
+        _currentStar.Foreground = _palette.StarOff;
         _currentStar.Margin = new Thickness(2, 0, 0, 0);
         _currentName.FontSize = 24;
         _currentName.FontWeight = FontWeight.Bold;
-        _currentName.Foreground = Navy;
+        Paint(p => _currentName.Foreground = p.Text);
         _currentName.VerticalAlignment = VerticalAlignment.Center;
         _currentName.TextTrimming = TextTrimming.CharacterEllipsis;
         var station = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
@@ -211,34 +226,57 @@ public sealed class MainWindow : SiaShellWindow
         _outputDevice.Text = "—";
         _outputDevice.FontSize = 16;
         _outputDevice.FontWeight = FontWeight.Normal;
-        _outputDevice.Foreground = Navy;
+        Paint(p => _outputDevice.Foreground = p.Text);
         _outputDevice.HorizontalAlignment = HorizontalAlignment.Center;
         _outputDevice.TextAlignment = TextAlignment.Center;
         _outputDevice.VerticalAlignment = VerticalAlignment.Center;
         _outputDevice.TextTrimming = TextTrimming.CharacterEllipsis;
-        _outputDevice.MaxWidth = 430;
+        _outputDevice.MaxWidth = 510;
         _outputDevice.Margin = new Thickness(16, 0, 16, 0);
 
         _listenIcon.FontFamily = new FontFamily("Segoe UI Symbol");
         _listenIcon.FontSize = 17;
-        _listenIcon.Foreground = White;
+        Paint(p => _listenIcon.Foreground = p.PlayFg);
         _listenIcon.VerticalAlignment = VerticalAlignment.Center;
         _listenLabel.FontSize = 19;
         _listenLabel.FontWeight = FontWeight.Bold;
-        _listenLabel.Foreground = White;
+        Paint(p => _listenLabel.Foreground = p.PlayFg);
         _listenLabel.VerticalAlignment = VerticalAlignment.Center;
         _listenLabel.Margin = new Thickness(8, 0, 0, 0);
         var listenContent = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         listenContent.Children.Add(_listenIcon);
         listenContent.Children.Add(_listenLabel);
         _listenButton.Content = listenContent;
-        StyleTransportButton(_listenButton, "#4CAF50", 196);
+        StyleTransportButton(_listenButton, 196);
+        Paint(p =>
+        {
+            _listenButton.Background = p.PlayBg;
+            _listenButton.BorderBrush = p.PlayBg;
+            _listenButton.CornerRadius = new CornerRadius(p.ButtonRadius);
+        });
 
         var stopContent = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        stopContent.Children.Add(new TextBlock { Text = "■", FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 17, Foreground = White, VerticalAlignment = VerticalAlignment.Center });
-        stopContent.Children.Add(new TextBlock { Text = _host["main.stop"], FontSize = 19, FontWeight = FontWeight.Bold, Foreground = White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) });
+        _stopIcon.Text = "■";
+        _stopIcon.FontFamily = new FontFamily("Segoe UI Symbol");
+        _stopIcon.FontSize = 17;
+        _stopIcon.VerticalAlignment = VerticalAlignment.Center;
+        _stopLabel.Text = _host["main.stop"];
+        _stopLabel.FontSize = 19;
+        _stopLabel.FontWeight = FontWeight.Bold;
+        _stopLabel.VerticalAlignment = VerticalAlignment.Center;
+        _stopLabel.Margin = new Thickness(8, 0, 0, 0);
+        Paint(p =>
+        {
+            _stopIcon.Foreground = p.StopFg;
+            _stopLabel.Foreground = p.StopFg;
+            _stopButton.Background = p.StopBg;
+            _stopButton.BorderBrush = p.StopBg;
+            _stopButton.CornerRadius = new CornerRadius(p.ButtonRadius);
+        });
+        stopContent.Children.Add(_stopIcon);
+        stopContent.Children.Add(_stopLabel);
         _stopButton.Content = stopContent;
-        StyleTransportButton(_stopButton, "#E23B3B", 146);
+        StyleTransportButton(_stopButton, 146);
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
         actions.Children.Add(_listenButton);
@@ -290,15 +328,12 @@ public sealed class MainWindow : SiaShellWindow
         finally { _deviceQueryBusy = false; }
     }
 
-    private static void StyleTransportButton(Button button, string color, double width)
+    private static void StyleTransportButton(Button button, double width)
     {
         button.Width = width;
         button.Height = 44;
         button.Padding = new Thickness(0);
-        button.Background = Brush(color);
-        button.BorderBrush = Brush(color);
         button.BorderThickness = new Thickness(0);
-        button.CornerRadius = new CornerRadius(8);
         button.HorizontalContentAlignment = HorizontalAlignment.Center;
         button.VerticalContentAlignment = VerticalAlignment.Center;
         button.Cursor = new Cursor(StandardCursorType.Hand);
@@ -311,8 +346,8 @@ public sealed class MainWindow : SiaShellWindow
             ColumnDefinitions = new ColumnDefinitions("*,20,*,4,76,8,76,18,18"),
             RowDefinitions = new RowDefinitions("40,*"), RowSpacing = 7
         };
-        columns.Children.Add(BuildColumnTitle(_musicTitle, "#4CAF50", 0));
-        columns.Children.Add(BuildColumnTitle(_airTitle, "#2196F3", 2));
+        columns.Children.Add(BuildColumnTitle(_musicTitle, 0, p => p.MusicBg, p => p.MusicFg));
+        columns.Children.Add(BuildColumnTitle(_airTitle, 2, p => p.AirBg, p => p.AirFg));
         var musicScroll = new ScrollViewer
         {
             Content = _musicPanel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -333,13 +368,11 @@ public sealed class MainWindow : SiaShellWindow
         columns.Children.Add(_playerVolume);
         columns.Children.Add(_systemVolume);
 
-        _levelFill.Background = Brush("#0078D7");
         _levelFill.CornerRadius = new CornerRadius(9);
         _levelFill.HorizontalAlignment = HorizontalAlignment.Stretch;
         _levelFill.VerticalAlignment = VerticalAlignment.Bottom;
         _levelFill.Height = 0;
         _levelTrack.Width = 18;
-        _levelTrack.Background = Brush("#8CC2ED");
         _levelTrack.CornerRadius = new CornerRadius(9);
         _levelTrack.HorizontalAlignment = HorizontalAlignment.Center;
         _levelTrack.VerticalAlignment = VerticalAlignment.Stretch;
@@ -349,7 +382,9 @@ public sealed class MainWindow : SiaShellWindow
         _levelNumber.Text = "0";
         _levelNumber.FontSize = 18;
         _levelNumber.FontWeight = FontWeight.Bold;
-        _levelNumber.Foreground = Brush("#0078D7");
+        Paint(p => _levelFill.Background = p.LevelFill);
+        Paint(p => _levelTrack.Background = p.LevelBg);
+        Paint(p => _levelNumber.Foreground = p.LevelText);
         _levelNumber.HorizontalAlignment = HorizontalAlignment.Center;
         _levelNumber.TextAlignment = TextAlignment.Center;
         _levelNumber.Margin = new Thickness(0, 6, 0, 0);
@@ -363,16 +398,21 @@ public sealed class MainWindow : SiaShellWindow
         return columns;
     }
 
-    private Border BuildColumnTitle(TextBlock title, string color, int column)
+    private Border BuildColumnTitle(TextBlock title, int column, Func<RadioPalette, IBrush> background, Func<RadioPalette, IBrush> foreground)
     {
         var bar = new Border
         {
-            Height = 40, Background = Brush(color), CornerRadius = new CornerRadius(8),
+            Height = 40,
             Child = title
         };
+        Paint(p =>
+        {
+            bar.Background = background(p);
+            bar.CornerRadius = new CornerRadius(p.HeaderRadius);
+        });
         title.FontSize = 20;
         title.FontWeight = FontWeight.Bold;
-        title.Foreground = White;
+        Paint(p => title.Foreground = foreground(p));
         title.HorizontalAlignment = HorizontalAlignment.Center;
         title.VerticalAlignment = VerticalAlignment.Center;
         title.TextAlignment = TextAlignment.Center;
@@ -386,18 +426,17 @@ public sealed class MainWindow : SiaShellWindow
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), ColumnSpacing = 0 };
         _autostartBox.Width = 24;
         _autostartBox.Height = 24;
-        _autostartBox.CornerRadius = new CornerRadius(4);
+        Paint(p => _autostartBox.CornerRadius = new CornerRadius(p.CheckRadius));
         _autostartBox.BorderThickness = new Thickness(1.5);
         _autostartBox.VerticalAlignment = VerticalAlignment.Center;
         _autostartBox.Cursor = new Cursor(StandardCursorType.Hand);
         _autostartGlyph.FontSize = 17;
         _autostartGlyph.FontWeight = FontWeight.Bold;
-        _autostartGlyph.Foreground = White;
         _autostartGlyph.HorizontalAlignment = HorizontalAlignment.Center;
         _autostartGlyph.VerticalAlignment = VerticalAlignment.Center;
         _autostartBox.Child = _autostartGlyph;
         _autostartLabel.FontSize = 18;
-        _autostartLabel.Foreground = Navy;
+        Paint(p => _autostartLabel.Foreground = p.Text);
         _autostartLabel.VerticalAlignment = VerticalAlignment.Center;
         _autostartLabel.Margin = new Thickness(12, 0, 0, 0);
         var auto = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Cursor = new Cursor(StandardCursorType.Hand) };
@@ -413,7 +452,7 @@ public sealed class MainWindow : SiaShellWindow
         };
         Grid.SetColumn(auto, 0);
         _statusText.FontSize = 17;
-        _statusText.Foreground = Brush("#51637B");
+        Paint(p => _statusText.Foreground = p.Muted);
         _statusText.VerticalAlignment = VerticalAlignment.Center;
         _statusText.TextTrimming = TextTrimming.CharacterEllipsis;
         _statusText.Margin = new Thickness(0, 0, 18, 0);
@@ -423,16 +462,21 @@ public sealed class MainWindow : SiaShellWindow
         _bufferTrack.Width = 220;
         _bufferTrack.Height = 10;
         _bufferTrack.CornerRadius = new CornerRadius(5);
-        _bufferTrack.Background = Brush("#D8DDE5");
         _bufferTrack.ClipToBounds = true;
         _bufferTrack.VerticalAlignment = VerticalAlignment.Center;
         _bufferTrack.HorizontalAlignment = HorizontalAlignment.Right;
-        _bufferFill.Background = Brush("#4CAF50");
         _bufferFill.CornerRadius = new CornerRadius(5);
         _bufferFill.HorizontalAlignment = HorizontalAlignment.Left;
         _bufferFill.Width = 0;
         _bufferFill.Height = 10;
         _bufferTrack.Child = _bufferFill;
+        Paint(p =>
+        {
+            _bufferTrack.Background = p.ProgressTrack;
+            _bufferFill.Background = p.ProgressFill;
+            _bufferTrack.CornerRadius = new CornerRadius(p.CheckRadius);
+            _bufferFill.CornerRadius = new CornerRadius(p.CheckRadius);
+        });
         ToolTip.SetTip(_bufferTrack, _host["radio.buffer"]);
         Grid.SetColumn(_bufferTrack, 3);
         grid.Children.Add(auto);
@@ -445,8 +489,9 @@ public sealed class MainWindow : SiaShellWindow
     private void UpdateAutostartCheck()
     {
         _autostartGlyph.Text = _autostart ? "✓" : "";
-        _autostartBox.Background = _autostart ? Brush("#0078D7") : White;
-        _autostartBox.BorderBrush = _autostart ? Brush("#0078D7") : Brush("#8EA2B8");
+        _autostartGlyph.Foreground = _palette.CheckGlyph;
+        _autostartBox.Background = _autostart ? _palette.ControlBlue : _palette.PanelBg;
+        _autostartBox.BorderBrush = _autostart ? _palette.ControlBlue : _palette.CheckOffBorder;
     }
 
     private void ApplyTexts()
@@ -510,8 +555,8 @@ public sealed class MainWindow : SiaShellWindow
     {
         var row = new Border
         {
-            Height = 74, CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1),
-            BorderBrush = Brush("#DCE6F2"), Background = White, Padding = new Thickness(10, 0, 10, 0),
+            Height = 74, CornerRadius = new CornerRadius(_palette.RowRadius), BorderThickness = new Thickness(_palette.RowBorder),
+            BorderBrush = _palette.Border, Background = _palette.PanelBg, Padding = new Thickness(10, 0, 10, 0),
             Margin = new Thickness(0, 0, 0, 7), Cursor = new Cursor(StandardCursorType.Hand)
         };
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*") };
@@ -532,7 +577,7 @@ public sealed class MainWindow : SiaShellWindow
         var cover = new Border
         {
             Width = 50, Height = 50, CornerRadius = new CornerRadius(6), ClipToBounds = true,
-            Background = Brush("#EAF3FD"), VerticalAlignment = VerticalAlignment.Center,
+            Background = _palette.CoverBg, VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(4, 0, 14, 0)
         };
         var bitmap = CoverBitmap(station);
@@ -542,13 +587,13 @@ public sealed class MainWindow : SiaShellWindow
             cover.Child = new TextBlock
             {
                 Text = string.IsNullOrWhiteSpace(station.Name) ? "♪" : station.Name[..1].ToUpperInvariant(),
-                FontSize = 24, FontWeight = FontWeight.Bold, Foreground = Brush("#2196F3"),
+                FontSize = 24, FontWeight = FontWeight.Bold, Foreground = _palette.CoverText,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
             };
         Grid.SetColumn(cover, 1);
         var name = new TextBlock
         {
-            Text = station.Name, FontSize = 20, FontWeight = FontWeight.Medium, Foreground = Navy,
+            Text = station.Name, FontSize = 20, FontWeight = FontWeight.Medium, Foreground = _palette.Text,
             VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
             TextWrapping = TextWrapping.NoWrap
         };
@@ -590,18 +635,18 @@ public sealed class MainWindow : SiaShellWindow
         {
             if (!_rowCards.TryGetValue(station.Id, out var row)) continue;
             bool selected = _selected is not null && string.Equals(station.Id, _selected.Id, StringComparison.OrdinalIgnoreCase);
-            row.Background = selected ? Brush("#D6E9F8") : White;
-            row.BorderBrush = selected ? Brush("#2196F3") : Brush("#DCE6F2");
-            row.BorderThickness = new Thickness(selected ? 1.6 : 1);
+            row.Background = selected ? _palette.SelectedBg : _palette.PanelBg;
+            row.BorderBrush = selected ? _palette.SelectedBorder : _palette.Border;
+            row.BorderThickness = new Thickness(selected ? _palette.SelectedBorderThickness : _palette.RowBorder);
             if (_rowStars.TryGetValue(station.Id, out var star))
-                star.Foreground = station.IsFavorite ? Brush("#F4B400") : Brush("#A8AFB7");
+                star.Foreground = station.IsFavorite ? _palette.StarOn : _palette.StarOff;
         }
     }
 
     private void UpdateHeaderState()
     {
         _currentName.Text = _selected?.Name ?? "—";
-        _currentStar.Foreground = _selected?.IsFavorite == true ? Brush("#F4B400") : Brush("#A8AFB7");
+        _currentStar.Foreground = _selected?.IsFavorite == true ? _palette.StarOn : _palette.StarOff;
         _currentStar.IsVisible = _selected is not null;
     }
 
@@ -746,6 +791,7 @@ public sealed class MainWindow : SiaShellWindow
         return new JsonObject
         {
             ["program"] = "SiaRadioPlayer", ["version"] = _host.Version, ["mode"] = _host.BuildMode,
+            ["theme"] = Runtime.State.ThemeId, ["language"] = Runtime.State.Language,
             ["stations"] = _stations.Count,
             ["music"] = _stations.Count(s => !string.Equals(s.Genre, AirGenre, StringComparison.OrdinalIgnoreCase)),
             ["air"] = _stations.Count(s => string.Equals(s.Genre, AirGenre, StringComparison.OrdinalIgnoreCase)),
@@ -906,6 +952,14 @@ public sealed class MainWindow : SiaShellWindow
                 if (!int.TryParse(q["value"], out int volume)) return (400, "{\"ok\":false,\"error\":\"value 0..100 required\"}");
                 await Dispatcher.UIThread.InvokeAsync(() => ApplySystemVolume(volume));
                 return (200, new JsonObject { ["ok"] = true, ["system_volume"] = _systemVolume.Value }.ToJsonString());
+            }
+            case "theme":
+            {
+                string theme = (q["id"] ?? "").Trim().ToLowerInvariant();
+                if (!Runtime.Descriptor.Themes.Ordered.Contains(theme, StringComparer.OrdinalIgnoreCase))
+                    return (400, "{\"ok\":false,\"error\":\"unknown theme\"}");
+                await Dispatcher.UIThread.InvokeAsync(() => Runtime.SetTheme(theme));
+                return (200, new JsonObject { ["ok"] = true, ["theme"] = Runtime.State.ThemeId }.ToJsonString());
             }
             default:
                 return (400, "{\"ok\":false,\"error\":\"unknown action\"}");

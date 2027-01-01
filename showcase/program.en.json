@@ -28,7 +28,10 @@
     "System tray"
   ],
   "themes": [
-    "luma-1"
+    "luma-1",
+    "vectra-9",
+    "kiber-7",
+    "qubit-11"
   ],
   "repo": "https://github.com/SiaGlobe-dev/SiaRadioPlayer",
   "releases_url": "https://github.com/SiaGlobe-dev/SiaRadioPlayer/releases"

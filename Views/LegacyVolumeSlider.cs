@@ -8,15 +8,18 @@ using Avalonia.Media;
 
 namespace SiaRadioPlayer.Views;
 
-/// <summary>Вертикальный регулятор прежнего экрана радио: серая дорожка и синий бегунок.</summary>
+/// <summary>Вертикальный регулятор прежнего экрана радио; цвета и скругления следуют выбранной теме.</summary>
 public sealed class LegacyVolumeSlider : Border
 {
     public event Action<int>? ValueChanged;
 
     private readonly Grid _area = new() { Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Hand) };
+    private readonly Border _track = new();
     private readonly Border _thumb = new();
     private readonly TextBlock _number = new();
     private readonly TextBlock _caption = new();
+    private readonly TextBlock _icon = new();
+    private readonly bool _primary;
     private int _value;
     private bool _dragging;
 
@@ -25,25 +28,20 @@ public sealed class LegacyVolumeSlider : Border
 
     public LegacyVolumeSlider(string label, bool primary, int initialValue)
     {
+        _primary = primary;
         Width = 76;
-        Background = new SolidColorBrush(Color.Parse("#FFFFFF"));
-        CornerRadius = new CornerRadius(9);
         HorizontalAlignment = HorizontalAlignment.Stretch;
         var layout = new Grid { RowDefinitions = new RowDefinitions("*,Auto,Auto,Auto") };
 
-        var track = new Border
-        {
-            Width = 20, Background = new SolidColorBrush(Color.Parse("#D1CCCE")), CornerRadius = new CornerRadius(10),
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Stretch,
-            Margin = new Thickness(0, 16, 0, 16)
-        };
+        _track.Width = 20;
+        _track.HorizontalAlignment = HorizontalAlignment.Center;
+        _track.VerticalAlignment = VerticalAlignment.Stretch;
+        _track.Margin = new Thickness(0, 16, 0, 16);
         _thumb.Width = 30;
         _thumb.Height = 30;
-        _thumb.CornerRadius = new CornerRadius(7);
-        _thumb.Background = new SolidColorBrush(Color.Parse("#0078D7"));
         _thumb.HorizontalAlignment = HorizontalAlignment.Center;
         _thumb.VerticalAlignment = VerticalAlignment.Top;
-        _area.Children.Add(track);
+        _area.Children.Add(_track);
         _area.Children.Add(_thumb);
         Grid.SetRow(_area, 0);
 
@@ -52,20 +50,18 @@ public sealed class LegacyVolumeSlider : Border
         _number.HorizontalAlignment = HorizontalAlignment.Center;
         _number.TextAlignment = TextAlignment.Center;
         _number.Margin = new Thickness(0, 4, 0, 2);
-        _number.Foreground = new SolidColorBrush(Color.Parse(primary ? "#0078D7" : "#6E7680"));
         Grid.SetRow(_number, 1);
 
-        var icon = new TextBlock
-        {
-            Text = primary ? "🔊" : "⚙", FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 20,
-            Foreground = new SolidColorBrush(Color.Parse(primary ? "#263238" : "#6E7680")),
-            HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 0, 0, 2)
-        };
-        Grid.SetRow(icon, 2);
+        _icon.Text = primary ? "🔊" : "⚙";
+        _icon.FontFamily = new FontFamily("Segoe UI Symbol");
+        _icon.FontSize = 20;
+        _icon.HorizontalAlignment = HorizontalAlignment.Center;
+        _icon.TextAlignment = TextAlignment.Center;
+        _icon.Margin = new Thickness(0, 0, 0, 2);
+        Grid.SetRow(_icon, 2);
 
         _caption.Text = label;
         _caption.FontSize = 14;
-        _caption.Foreground = new SolidColorBrush(Color.Parse("#6E7680"));
         _caption.HorizontalAlignment = HorizontalAlignment.Center;
         _caption.TextAlignment = TextAlignment.Center;
         _caption.Margin = new Thickness(0, 0, 0, 12);
@@ -73,7 +69,7 @@ public sealed class LegacyVolumeSlider : Border
 
         layout.Children.Add(_area);
         layout.Children.Add(_number);
-        layout.Children.Add(icon);
+        layout.Children.Add(_icon);
         layout.Children.Add(_caption);
         Child = layout;
 
@@ -102,6 +98,22 @@ public sealed class LegacyVolumeSlider : Border
         };
         _area.PointerCaptureLost += (_, _) => _dragging = false;
         SetValueSilent(initialValue);
+        ApplyTheme(RadioPalette.For("luma-1"));
+    }
+
+    public void ApplyTheme(RadioPalette p)
+    {
+        Background = p.PanelBg;
+        CornerRadius = new CornerRadius(p.SliderRadius);
+        BorderBrush = p.Border;
+        BorderThickness = new Thickness(p.SliderBorder);
+        _track.Background = p.SliderTrack;
+        _track.CornerRadius = new CornerRadius(p.TrackRadius);
+        _thumb.Background = p.SliderThumb;
+        _thumb.CornerRadius = new CornerRadius(p.ThumbRadius);
+        _number.Foreground = _primary ? p.ControlBlue : p.Muted;
+        _icon.Foreground = _primary ? p.Text : p.Muted;
+        _caption.Foreground = p.Muted;
     }
 
     public void SetValueSilent(int value)
