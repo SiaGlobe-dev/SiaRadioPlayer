@@ -4,19 +4,27 @@ using NAudio.CoreAudioApi;
 
 namespace SiaRadioPlayer.Services.Audio;
 
-/// Системная громкость Windows — второй регулятор в окне, как в старой программе.
+/// Громкость выбранного устройства вывода или системного по умолчанию.
 public interface ISystemVolume
 {
-    int Get();
-    void Set(int percent);
-
-    /// Имя устройства вывода, чью громкость регулируем (для журнала и проверок).
+    /// Имя устройства Windows по умолчанию.
     string DeviceName { get; }
+
+    /// Имя устройства, которым реально управляет правый регулятор.
+    string TargetDeviceName { get; }
+
+    /// null — управлять устройством по умолчанию; иначе — endpoint с этим FriendlyName.
+    void SelectTarget(string? friendlyName);
+
+    int Get();
+    int GetDefault();
+    void Set(int percent);
 }
 
 public sealed class WindowsSystemVolume : ISystemVolume
 {
     private readonly ILogger _log;
+    private string? _targetName;
 
     public WindowsSystemVolume(ILogger log) => _log = log;
 
@@ -38,18 +46,26 @@ public sealed class WindowsSystemVolume : ISystemVolume
         }
     }
 
-    public int Get()
+    public string TargetDeviceName => string.IsNullOrWhiteSpace(_targetName) ? DeviceName : _targetName!;
+
+    public void SelectTarget(string? friendlyName)
+        => _targetName = string.IsNullOrWhiteSpace(friendlyName) ? null : friendlyName.Trim();
+
+    public int Get() => Read(_targetName);
+
+    public int GetDefault() => Read(null);
+
+    private int Read(string? friendlyName)
     {
         try
         {
-            using var enumerator = new MMDeviceEnumerator();
-            using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+            using var device = Open(friendlyName);
             return (int)Math.Round(device.AudioEndpointVolume.MasterVolumeLevelScalar * 100);
         }
         catch (Exception e)
         {
-            _log.Error("системная громкость: " + e.Message, e);
-            return 50;
+            _log.Error("громкость устройства" + (friendlyName is null ? " по умолчанию" : " «" + friendlyName + "»") + ": чтение — " + e.Message, e);
+            return -1;
         }
     }
 
@@ -58,16 +74,43 @@ public sealed class WindowsSystemVolume : ISystemVolume
         try
         {
             var value = Math.Clamp(percent, 0, 100) / 100f;
-
-            using var enumerator = new MMDeviceEnumerator();
-            using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+            using var device = Open(_targetName);
             device.AudioEndpointVolume.MasterVolumeLevelScalar = value;
-
-            _log.Info("системная громкость: " + Math.Round(value * 100) + "% на «" + device.FriendlyName + "»");
+            _log.Info("громкость устройства «" + device.FriendlyName + "»: " + Math.Clamp(percent, 0, 100) + "%");
         }
         catch (Exception e)
         {
-            _log.Error("системная громкость: " + e.Message, e);
+            _log.Error("громкость устройства «" + TargetDeviceName + "»: запись — " + e.Message, e);
+        }
+    }
+
+    /// MMDevice для адресного управления. При ошибке имени не подменяем чужое устройство молча:
+    /// исключение уходит в журнал и в контроллер, чтобы ползунок не изменил CABLE вместо цели.
+    private MMDevice Open(string? friendlyName)
+    {
+        var enumerator = new MMDeviceEnumerator();
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(friendlyName))
+            {
+                foreach (var candidate in enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active))
+                {
+                    if (string.Equals(candidate.FriendlyName, friendlyName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        enumerator.Dispose();
+                        return candidate;
+                    }
+                    candidate.Dispose();
+                }
+                throw new InvalidOperationException("активное устройство вывода «" + friendlyName + "» не найдено");
+            }
+            try { return enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia); }
+            finally { enumerator.Dispose(); }
+        }
+        catch
+        {
+            enumerator.Dispose();
+            throw;
         }
     }
 }

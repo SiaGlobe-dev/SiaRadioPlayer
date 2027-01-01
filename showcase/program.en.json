@@ -3,7 +3,7 @@
   "id": "SiaRadioPlayer",
   "lang": "en",
   "title": "SiaRadioPlayer — internet radio",
-  "summary": "Favourite radio on the familiar home screen: MUSIC and ON AIR columns, logos and favourites, player and Windows volume, audio level and buffer. The top bar is SiaGlobe.UI.Kit; playback uses BASS.",
+  "summary": "Favourite radio on the familiar home screen: MUSIC and ON AIR columns, logos and favourites, player and physical output-device volume, audio level and buffer. The top bar is SiaGlobe.UI.Kit; playback uses BASS.",
   "description": [
     {
       "title": "Music and on air",
@@ -15,13 +15,13 @@
     },
     {
       "title": "Sound and controls",
-      "text": "Listen, pause, resume and stop. Separate vertical player and Windows volume controls, a live audio-level meter, buffer fill and autostart of the selected station."
+      "text": "Listen, pause, resume and stop. Separate vertical player and output-device volume controls: the right control adjusts the physical output endpoint even when audio travels through a cable. Live audio-level meter, buffer fill and autostart of the selected station."
     }
   ],
   "features": [
     "MUSIC and ON AIR columns",
     "Station logos and favourite stars",
-    "Player and system volume",
+    "Player and output-device volume",
     "Audio-level meter and buffer",
     "Station autostart",
     "BASS audio engine",

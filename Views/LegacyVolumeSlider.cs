@@ -21,6 +21,7 @@ public sealed class LegacyVolumeSlider : Border
     private bool _dragging;
 
     public int Value => _value;
+    public bool IsDragging => _dragging;
 
     public LegacyVolumeSlider(string label, bool primary, int initialValue)
     {

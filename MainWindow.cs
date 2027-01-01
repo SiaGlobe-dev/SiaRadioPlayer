@@ -115,12 +115,6 @@ public sealed class MainWindow : SiaShellWindow
             _deviceWatch.Tick += (_, _) => _ = RefreshOutputDeviceAsync();
             _deviceWatch.Start();
             _ = RefreshOutputDeviceAsync();
-            try
-            {
-                int actual = await Task.Run(() => _system.Get());
-                _systemVolume.SetValueSilent(actual);
-            }
-            catch { }
         };
         Closing += (_, e) => { if (!App.IsShuttingDown) { e.Cancel = true; Hide(); } };
     }
@@ -258,6 +252,7 @@ public sealed class MainWindow : SiaShellWindow
             // фактически выдаёт звук на свой выход forwardDevice. Спрашиваем его живое состояние.
             string defaultDevice = await Task.Run(() => _system.DeviceName);
             string device = defaultDevice;
+            string? target = null;
             try
             {
                 using var response = await _deviceHttp.GetAsync("http://127.0.0.1:48894/api/state");
@@ -271,11 +266,18 @@ public sealed class MainWindow : SiaShellWindow
                     string error = r.TryGetProperty("error", out var er) ? er.GetString() ?? "" : "";
                     if (running && error.Length == 0 && forward.Length > 0 && cable.Length > 0 &&
                         string.Equals(defaultDevice, cable, StringComparison.OrdinalIgnoreCase))
+                    {
                         device = forward;
+                        target = forward;
+                    }
                 }
             }
             catch { }
+            // Только адресация правого регулятора: аудиомаршрут, кабель и движок не меняются.
+            _system.SelectTarget(target);
             _outputDevice.Text = string.IsNullOrWhiteSpace(device) ? "—" : device;
+            int actualVolume = await Task.Run(() => _system.Get());
+            if (actualVolume >= 0 && !_systemVolume.IsDragging) _systemVolume.SetValueSilent(actualVolume);
         }
         catch { _outputDevice.Text = "—"; }
         finally { _deviceQueryBusy = false; }
@@ -746,6 +748,9 @@ public sealed class MainWindow : SiaShellWindow
             ["playing_station"] = _audio.CurrentStationName,
             ["volume"] = _playerValue, ["system_volume"] = _systemVolume.Value,
             ["output_device"] = _outputDevice.Text,
+            ["system_volume_target"] = _system.TargetDeviceName,
+            ["system_default_device"] = _system.DeviceName,
+            ["system_default_volume"] = _system.GetDefault(),
             ["level"] = Math.Round(Math.Clamp(_audio.ReadAudioLevel(), 0, 1) * 100),
             ["buffer"] = Math.Round(Math.Clamp(_audio.ReadBufferLevel(), 0, 1) * 100),
             ["autostart"] = _autostart, ["last_station"] = _lastStationId
