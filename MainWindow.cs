@@ -1,0 +1,865 @@
+/* MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using SiaGlobe.UI.Kit;
+using SiaGlobe.UI.Kit.Windows;
+using SiaRadioPlayer.Models;
+using SiaRadioPlayer.Services;
+using SiaRadioPlayer.Services.Audio;
+using SiaRadioPlayer.Views;
+
+namespace SiaRadioPlayer;
+
+/// <summary>
+/// Прежний экран SiaRadioPlayer: две живые колонки МУЗЫКА/ЭФИР, избранное,
+/// громкость плеера и Windows, индикатор уровня, буфер и автозапуск станции.
+/// </summary>
+public sealed class MainWindow : SiaShellWindow
+{
+    private const string MusicGenre = "Музыка";
+    private const string AirGenre = "Эфир";
+
+    private readonly RadioHost _host;
+    private readonly RadioAudioPlayer _audio;
+    private readonly FileFavorites _favorites;
+    private readonly ISystemVolume _system;
+    private readonly string _configPath;
+    private readonly List<Station> _stations = new();
+    private readonly Dictionary<string, Bitmap?> _covers = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Border> _rowCards = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, TextBlock> _rowStars = new(StringComparer.OrdinalIgnoreCase);
+    private readonly StackPanel _musicPanel = new();
+    private readonly StackPanel _airPanel = new();
+    private readonly LegacyVolumeSlider _playerVolume;
+    private readonly LegacyVolumeSlider _systemVolume;
+    private readonly TextBlock _currentName = new(), _currentStar = new(), _statusText = new();
+    private readonly TextBlock _listenIcon = new(), _listenLabel = new();
+    private readonly TextBlock _musicTitle = new(), _airTitle = new();
+    private readonly TextBlock _autostartLabel = new(), _autostartGlyph = new();
+    private readonly Border _autostartBox = new();
+    private readonly Border _levelTrack = new(), _levelFill = new();
+    private readonly Border _bufferTrack = new(), _bufferFill = new();
+    private readonly TextBlock _levelNumber = new();
+    private readonly Button _listenButton = new(), _stopButton = new();
+    private DispatcherTimer? _meters;
+    private System.Net.HttpListener? _http;
+    private Station? _selected;
+    private bool _paused, _busy, _autostart;
+    private int _playerValue = 100;
+    private int _initialSystemValue = 50;
+    private string _lastStationId = "";
+
+    public MainWindow(SiaUiRuntime runtime, RadioHost host) : base(runtime)
+    {
+        _host = host;
+        _configPath = Path.Combine(AppContext.BaseDirectory, "config.json");
+        _audio = new RadioAudioPlayer(new FileLogger(), new ClientFactory());
+        _favorites = new FileFavorites(new FileLogger());
+        _system = new WindowsSystemVolume(new FileLogger());
+        ReadSettings();
+        _playerVolume = new LegacyVolumeSlider(host["radio.player_volume"], true, _playerValue);
+        _systemVolume = new LegacyVolumeSlider(host["radio.system_volume"], false, _initialSystemValue);
+
+        // Верхняя панель — штатная шапка SiaGlobe.UI.Kit. Нижняя полоса радио живёт в старом теле окна.
+        FooterBorder.IsVisible = false;
+        Width = 1540;
+        Height = 960;
+        MinWidth = 1080;
+        MinHeight = 740;
+        Body = BuildBody();
+        ApplyTexts();
+        WireAudio();
+
+        _playerVolume.ValueChanged += value =>
+        {
+            ApplyPlayerVolume(value);
+        };
+        _systemVolume.ValueChanged += ApplySystemVolume;
+        _listenButton.Click += async (_, _) => await OnPrimaryClick();
+        _stopButton.Click += (_, _) => _audio.Stop();
+        _currentStar.PointerPressed += (_, e) =>
+        {
+            if (_selected is not null && e.GetCurrentPoint(_currentStar).Properties.IsLeftButtonPressed)
+            {
+                ToggleFavorite(_selected);
+                e.Handled = true;
+            }
+        };
+
+        Opened += async (_, _) =>
+        {
+            if (Runtime.State.OpenMaximized) WindowState = WindowState.Maximized;
+            LoadStations();
+            StartApi();
+            _meters = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+            _meters.Tick += (_, _) => UpdateMeters();
+            _meters.Start();
+            try
+            {
+                int actual = await Task.Run(() => _system.Get());
+                _systemVolume.SetValueSilent(actual);
+            }
+            catch { }
+        };
+        Closing += (_, e) => { if (!App.IsShuttingDown) { e.Cancel = true; Hide(); } };
+    }
+
+    protected override void OnRuntimeChanged()
+    {
+        base.OnRuntimeChanged();
+        ApplyTexts();
+    }
+
+    private static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
+    private static readonly IBrush White = new SolidColorBrush(Color.Parse("#FFFFFF"));
+    private static readonly IBrush Navy = new SolidColorBrush(Color.Parse("#0F2340"));
+
+    private void ReadSettings()
+    {
+        _autostart = true;
+        _playerValue = 100;
+        _lastStationId = "";
+        try
+        {
+            if (!File.Exists(_configPath)) return;
+            using var doc = JsonDocument.Parse(File.ReadAllText(_configPath));
+            var r = doc.RootElement;
+            if (r.TryGetProperty("autostart", out var a) && a.ValueKind is JsonValueKind.True or JsonValueKind.False) _autostart = a.GetBoolean();
+            if (r.TryGetProperty("volume", out var v) && v.TryGetInt32(out int volume)) _playerValue = Math.Clamp(volume, 0, 100);
+            if (r.TryGetProperty("last_station", out var s)) _lastStationId = s.GetString() ?? "";
+        }
+        catch (Exception ex) { Program.Log("настройки радио: " + ex.Message); }
+    }
+
+    private void SaveSetting(string key, JsonNode? value)
+    {
+        try
+        {
+            JsonObject cfg = File.Exists(_configPath) && JsonNode.Parse(File.ReadAllText(_configPath)) is JsonObject obj ? obj : new JsonObject();
+            cfg[key] = value;
+            File.WriteAllText(_configPath, cfg.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), new UTF8Encoding(false));
+        }
+        catch (Exception ex) { Program.Log("сохранение настройки радио " + key + ": " + ex.Message); }
+    }
+
+    // ───────────────────────────── штатная шапка Kit и прежнее тело радио ─────────────────────────────
+
+    private Control BuildBody()
+    {
+        var root = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Background = Brush("#F2F5FA") };
+        var workspace = new Grid
+        {
+            RowDefinitions = new RowDefinitions("Auto,*"), RowSpacing = 8,
+            Margin = new Thickness(22, 8, 22, 8)
+        };
+        var top = BuildCurrentStationBar();
+        Grid.SetRow(top, 0);
+        var columns = BuildColumns();
+        Grid.SetRow(columns, 1);
+        workspace.Children.Add(top);
+        workspace.Children.Add(columns);
+        Grid.SetRow(workspace, 0);
+        var bottom = BuildStatusBar();
+        Grid.SetRow(bottom, 1);
+        root.Children.Add(workspace);
+        root.Children.Add(bottom);
+        return root;
+    }
+
+    private Control BuildCurrentStationBar()
+    {
+        var bar = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"), ColumnSpacing = 10, Height = 46 };
+        _currentStar.Text = "★";
+        _currentStar.FontFamily = new FontFamily("Segoe UI Symbol");
+        _currentStar.FontSize = 22;
+        _currentStar.VerticalAlignment = VerticalAlignment.Center;
+        _currentStar.Cursor = new Cursor(StandardCursorType.Hand);
+        _currentStar.Foreground = Brush("#F4B400");
+        _currentStar.Margin = new Thickness(2, 0, 0, 0);
+        Grid.SetColumn(_currentStar, 0);
+        _currentName.FontSize = 24;
+        _currentName.FontWeight = FontWeight.Bold;
+        _currentName.Foreground = Navy;
+        _currentName.VerticalAlignment = VerticalAlignment.Center;
+        _currentName.TextTrimming = TextTrimming.CharacterEllipsis;
+        Grid.SetColumn(_currentName, 1);
+
+        _listenIcon.FontFamily = new FontFamily("Segoe UI Symbol");
+        _listenIcon.FontSize = 17;
+        _listenIcon.Foreground = White;
+        _listenIcon.VerticalAlignment = VerticalAlignment.Center;
+        _listenLabel.FontSize = 19;
+        _listenLabel.FontWeight = FontWeight.Bold;
+        _listenLabel.Foreground = White;
+        _listenLabel.VerticalAlignment = VerticalAlignment.Center;
+        _listenLabel.Margin = new Thickness(8, 0, 0, 0);
+        var listenContent = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        listenContent.Children.Add(_listenIcon);
+        listenContent.Children.Add(_listenLabel);
+        _listenButton.Content = listenContent;
+        StyleTransportButton(_listenButton, "#4CAF50", 196);
+
+        var stopContent = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        stopContent.Children.Add(new TextBlock { Text = "■", FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 17, Foreground = White, VerticalAlignment = VerticalAlignment.Center });
+        stopContent.Children.Add(new TextBlock { Text = _host["main.stop"], FontSize = 19, FontWeight = FontWeight.Bold, Foreground = White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) });
+        _stopButton.Content = stopContent;
+        StyleTransportButton(_stopButton, "#E23B3B", 146);
+
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
+        actions.Children.Add(_listenButton);
+        actions.Children.Add(_stopButton);
+        Grid.SetColumn(actions, 3);
+        bar.Children.Add(_currentStar);
+        bar.Children.Add(_currentName);
+        bar.Children.Add(actions);
+        return bar;
+    }
+
+    private static void StyleTransportButton(Button button, string color, double width)
+    {
+        button.Width = width;
+        button.Height = 44;
+        button.Padding = new Thickness(0);
+        button.Background = Brush(color);
+        button.BorderBrush = Brush(color);
+        button.BorderThickness = new Thickness(0);
+        button.CornerRadius = new CornerRadius(8);
+        button.HorizontalContentAlignment = HorizontalAlignment.Center;
+        button.VerticalContentAlignment = VerticalAlignment.Center;
+        button.Cursor = new Cursor(StandardCursorType.Hand);
+    }
+
+    private Control BuildColumns()
+    {
+        var columns = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("*,20,*,4,76,8,76,18,18"),
+            RowDefinitions = new RowDefinitions("40,*"), RowSpacing = 7
+        };
+        columns.Children.Add(BuildColumnTitle(_musicTitle, "#4CAF50", 0));
+        columns.Children.Add(BuildColumnTitle(_airTitle, "#2196F3", 2));
+        var musicScroll = new ScrollViewer
+        {
+            Content = _musicPanel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Background = Brushes.Transparent
+        };
+        Grid.SetRow(musicScroll, 1); Grid.SetColumn(musicScroll, 0);
+        var airScroll = new ScrollViewer
+        {
+            Content = _airPanel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Background = Brushes.Transparent
+        };
+        Grid.SetRow(airScroll, 1); Grid.SetColumn(airScroll, 2);
+        columns.Children.Add(musicScroll);
+        columns.Children.Add(airScroll);
+
+        Grid.SetColumn(_playerVolume, 4); Grid.SetRowSpan(_playerVolume, 2);
+        Grid.SetColumn(_systemVolume, 6); Grid.SetRowSpan(_systemVolume, 2);
+        columns.Children.Add(_playerVolume);
+        columns.Children.Add(_systemVolume);
+
+        _levelFill.Background = Brush("#0078D7");
+        _levelFill.CornerRadius = new CornerRadius(9);
+        _levelFill.HorizontalAlignment = HorizontalAlignment.Stretch;
+        _levelFill.VerticalAlignment = VerticalAlignment.Bottom;
+        _levelFill.Height = 0;
+        _levelTrack.Width = 18;
+        _levelTrack.Background = Brush("#8CC2ED");
+        _levelTrack.CornerRadius = new CornerRadius(9);
+        _levelTrack.HorizontalAlignment = HorizontalAlignment.Center;
+        _levelTrack.VerticalAlignment = VerticalAlignment.Stretch;
+        _levelTrack.ClipToBounds = true;
+        _levelTrack.Child = _levelFill;
+        ToolTip.SetTip(_levelTrack, _host["radio.level"]);
+        _levelNumber.Text = "0";
+        _levelNumber.FontSize = 18;
+        _levelNumber.FontWeight = FontWeight.Bold;
+        _levelNumber.Foreground = Brush("#0078D7");
+        _levelNumber.HorizontalAlignment = HorizontalAlignment.Center;
+        _levelNumber.TextAlignment = TextAlignment.Center;
+        _levelNumber.Margin = new Thickness(0, 6, 0, 0);
+        var meter = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
+        meter.Children.Add(_levelTrack);
+        Grid.SetRow(_levelNumber, 1);
+        meter.Children.Add(_levelNumber);
+        Grid.SetColumn(meter, 8);
+        Grid.SetRowSpan(meter, 2);
+        columns.Children.Add(meter);
+        return columns;
+    }
+
+    private Border BuildColumnTitle(TextBlock title, string color, int column)
+    {
+        var bar = new Border
+        {
+            Height = 40, Background = Brush(color), CornerRadius = new CornerRadius(8),
+            Child = title
+        };
+        title.FontSize = 20;
+        title.FontWeight = FontWeight.Bold;
+        title.Foreground = White;
+        title.HorizontalAlignment = HorizontalAlignment.Center;
+        title.VerticalAlignment = VerticalAlignment.Center;
+        title.TextAlignment = TextAlignment.Center;
+        Grid.SetColumn(bar, column);
+        return bar;
+    }
+
+    private Control BuildStatusBar()
+    {
+        var bar = new Border { Padding = new Thickness(22, 6, 22, 8) };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), ColumnSpacing = 0 };
+        _autostartBox.Width = 24;
+        _autostartBox.Height = 24;
+        _autostartBox.CornerRadius = new CornerRadius(4);
+        _autostartBox.BorderThickness = new Thickness(1.5);
+        _autostartBox.VerticalAlignment = VerticalAlignment.Center;
+        _autostartBox.Cursor = new Cursor(StandardCursorType.Hand);
+        _autostartGlyph.FontSize = 17;
+        _autostartGlyph.FontWeight = FontWeight.Bold;
+        _autostartGlyph.Foreground = White;
+        _autostartGlyph.HorizontalAlignment = HorizontalAlignment.Center;
+        _autostartGlyph.VerticalAlignment = VerticalAlignment.Center;
+        _autostartBox.Child = _autostartGlyph;
+        _autostartLabel.FontSize = 18;
+        _autostartLabel.Foreground = Navy;
+        _autostartLabel.VerticalAlignment = VerticalAlignment.Center;
+        _autostartLabel.Margin = new Thickness(12, 0, 0, 0);
+        var auto = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Cursor = new Cursor(StandardCursorType.Hand) };
+        auto.Children.Add(_autostartBox);
+        auto.Children.Add(_autostartLabel);
+        auto.PointerPressed += (_, e) =>
+        {
+            if (!e.GetCurrentPoint(auto).Properties.IsLeftButtonPressed) return;
+            _autostart = !_autostart;
+            SaveSetting("autostart", _autostart);
+            UpdateAutostartCheck();
+            e.Handled = true;
+        };
+        Grid.SetColumn(auto, 0);
+        _statusText.FontSize = 17;
+        _statusText.Foreground = Brush("#51637B");
+        _statusText.VerticalAlignment = VerticalAlignment.Center;
+        _statusText.TextTrimming = TextTrimming.CharacterEllipsis;
+        _statusText.Margin = new Thickness(0, 0, 18, 0);
+        _statusText.HorizontalAlignment = HorizontalAlignment.Right;
+        Grid.SetColumn(_statusText, 2);
+
+        _bufferTrack.Width = 220;
+        _bufferTrack.Height = 10;
+        _bufferTrack.CornerRadius = new CornerRadius(5);
+        _bufferTrack.Background = Brush("#D8DDE5");
+        _bufferTrack.ClipToBounds = true;
+        _bufferTrack.VerticalAlignment = VerticalAlignment.Center;
+        _bufferTrack.HorizontalAlignment = HorizontalAlignment.Right;
+        _bufferFill.Background = Brush("#4CAF50");
+        _bufferFill.CornerRadius = new CornerRadius(5);
+        _bufferFill.HorizontalAlignment = HorizontalAlignment.Left;
+        _bufferFill.Width = 0;
+        _bufferFill.Height = 10;
+        _bufferTrack.Child = _bufferFill;
+        ToolTip.SetTip(_bufferTrack, _host["radio.buffer"]);
+        Grid.SetColumn(_bufferTrack, 3);
+        grid.Children.Add(auto);
+        grid.Children.Add(_statusText);
+        grid.Children.Add(_bufferTrack);
+        bar.Child = grid;
+        return bar;
+    }
+
+    private void UpdateAutostartCheck()
+    {
+        _autostartGlyph.Text = _autostart ? "✓" : "";
+        _autostartBox.Background = _autostart ? Brush("#0078D7") : White;
+        _autostartBox.BorderBrush = _autostart ? Brush("#0078D7") : Brush("#8EA2B8");
+    }
+
+    private void ApplyTexts()
+    {
+        _musicTitle.Text = _host["radio.music"];
+        _airTitle.Text = _host["radio.air"];
+        _autostartLabel.Text = _host["radio.autostart"];
+        _playerVolume?.SetLabel(_host["radio.player_volume"]);
+        _systemVolume?.SetLabel(_host["radio.system_volume"]);
+        if (_listenButton.Content is not null) UpdateTransport();
+        if (string.IsNullOrWhiteSpace(_statusText.Text)) _statusText.Text = _host["radio.choose"];
+    }
+
+    // ───────────────────────────── станции и избранное ─────────────────────────────
+
+    private void LoadStations()
+    {
+        try
+        {
+            var loaded = new TextStationRepository(new FileLogger()).Load();
+            _stations.Clear();
+            foreach (var station in loaded)
+            {
+                station.IsFavorite = _favorites.Contains(station.Id);
+                _stations.Add(station);
+            }
+            _selected = _stations.FirstOrDefault(s => string.Equals(s.Id, _lastStationId, StringComparison.OrdinalIgnoreCase))
+                        ?? _stations.FirstOrDefault(s => s.IsFavorite)
+                        ?? _stations.FirstOrDefault();
+            PopulateLists();
+            UpdateHeaderState();
+            UpdateTransport();
+            UpdateAutostartCheck();
+            if (_autostart && !string.IsNullOrWhiteSpace(_lastStationId) && _selected is not null && string.Equals(_selected.Id, _lastStationId, StringComparison.OrdinalIgnoreCase))
+                _ = PlayCurrentAsync();
+        }
+        catch (Exception ex)
+        {
+            Program.Log("radio: загрузка станций — " + ex);
+            _statusText.Text = ex.Message;
+        }
+    }
+
+    private void PopulateLists()
+    {
+        _musicPanel.Children.Clear();
+        _airPanel.Children.Clear();
+        _rowCards.Clear();
+        _rowStars.Clear();
+        foreach (var station in _stations.OrderByDescending(s => s.IsFavorite))
+        {
+            bool air = string.Equals(station.Genre, AirGenre, StringComparison.OrdinalIgnoreCase);
+            var row = BuildStationRow(station);
+            (air ? _airPanel : _musicPanel).Children.Add(row);
+            _rowCards[station.Id] = row;
+        }
+        UpdateRowStyles();
+    }
+
+    private Border BuildStationRow(Station station)
+    {
+        var row = new Border
+        {
+            Height = 74, CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1),
+            BorderBrush = Brush("#DCE6F2"), Background = White, Padding = new Thickness(10, 0, 10, 0),
+            Margin = new Thickness(0, 0, 0, 7), Cursor = new Cursor(StandardCursorType.Hand)
+        };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*") };
+        var star = new TextBlock
+        {
+            Text = "★", FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 18,
+            VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center, Width = 24, Cursor = new Cursor(StandardCursorType.Hand)
+        };
+        star.PointerPressed += (_, e) =>
+        {
+            if (!e.GetCurrentPoint(star).Properties.IsLeftButtonPressed) return;
+            ToggleFavorite(station);
+            e.Handled = true;
+        };
+        ToolTip.SetTip(star, _host[station.IsFavorite ? "radio.favorite_remove" : "radio.favorite_add"]);
+        Grid.SetColumn(star, 0);
+        var cover = new Border
+        {
+            Width = 50, Height = 50, CornerRadius = new CornerRadius(6), ClipToBounds = true,
+            Background = Brush("#EAF3FD"), VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(4, 0, 14, 0)
+        };
+        var bitmap = CoverBitmap(station);
+        if (bitmap is not null)
+            cover.Child = new Image { Source = bitmap, Stretch = Stretch.Uniform };
+        else
+            cover.Child = new TextBlock
+            {
+                Text = string.IsNullOrWhiteSpace(station.Name) ? "♪" : station.Name[..1].ToUpperInvariant(),
+                FontSize = 24, FontWeight = FontWeight.Bold, Foreground = Brush("#2196F3"),
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+            };
+        Grid.SetColumn(cover, 1);
+        var name = new TextBlock
+        {
+            Text = station.Name, FontSize = 20, FontWeight = FontWeight.Medium, Foreground = Navy,
+            VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
+            TextWrapping = TextWrapping.NoWrap
+        };
+        Grid.SetColumn(name, 2);
+        grid.Children.Add(star);
+        grid.Children.Add(cover);
+        grid.Children.Add(name);
+        row.Child = grid;
+        row.PointerPressed += (_, e) =>
+        {
+            if (!e.GetCurrentPoint(row).Properties.IsLeftButtonPressed) return;
+            SelectStation(station);
+            e.Handled = true;
+        };
+        _rowStars[station.Id] = star;
+        return row;
+    }
+
+    private Bitmap? CoverBitmap(Station station)
+    {
+        if (_covers.TryGetValue(station.Id, out var cached)) return cached;
+        Bitmap? bitmap = null;
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(station.Cover))
+            {
+                string path = Path.Combine(AppContext.BaseDirectory, station.Cover.Replace('\\', Path.DirectorySeparatorChar));
+                if (File.Exists(path)) bitmap = new Bitmap(path);
+            }
+        }
+        catch (Exception ex) { Program.Log("radio: обложка «" + station.Name + "» — " + ex.Message); }
+        _covers[station.Id] = bitmap;
+        return bitmap;
+    }
+
+    private void UpdateRowStyles()
+    {
+        foreach (var station in _stations)
+        {
+            if (!_rowCards.TryGetValue(station.Id, out var row)) continue;
+            bool selected = _selected is not null && string.Equals(station.Id, _selected.Id, StringComparison.OrdinalIgnoreCase);
+            row.Background = selected ? Brush("#D6E9F8") : White;
+            row.BorderBrush = selected ? Brush("#2196F3") : Brush("#DCE6F2");
+            row.BorderThickness = new Thickness(selected ? 1.6 : 1);
+            if (_rowStars.TryGetValue(station.Id, out var star))
+                star.Foreground = station.IsFavorite ? Brush("#F4B400") : Brush("#A8AFB7");
+        }
+    }
+
+    private void UpdateHeaderState()
+    {
+        _currentName.Text = _selected?.Name ?? "—";
+        _currentStar.Foreground = _selected?.IsFavorite == true ? Brush("#F4B400") : Brush("#A8AFB7");
+        _currentStar.IsVisible = _selected is not null;
+    }
+
+    private void ToggleFavorite(Station station)
+    {
+        try
+        {
+            bool added = _favorites.Toggle(station);
+            station.IsFavorite = added;
+            PopulateLists();
+            UpdateHeaderState();
+        }
+        catch (Exception ex)
+        {
+            Program.Log("radio: избранное — " + ex.Message);
+            _statusText.Text = ex.Message;
+        }
+    }
+
+    private void SelectStation(Station station)
+    {
+        if (_busy || _selected is not null && string.Equals(_selected.Id, station.Id, StringComparison.OrdinalIgnoreCase)) return;
+        bool active = _audio.IsPlaying || _paused;
+        _selected = station;
+        UpdateRowStyles();
+        UpdateHeaderState();
+        if (active) _ = PlayCurrentAsync();
+    }
+
+    // ───────────────────────────── воспроизведение и громкость ─────────────────────────────
+
+    private void WireAudio()
+    {
+        _audio.Playing += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            _paused = false;
+            string name = _audio.CurrentStationName ?? _selected?.Name ?? "";
+            _statusText.Text = _host.FormatText("main.playing_fmt", name);
+            UpdateTransport();
+        });
+        _audio.Paused += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            _paused = true;
+            string name = _audio.CurrentStationName ?? _selected?.Name ?? "";
+            _statusText.Text = _host.FormatText("radio.paused_fmt", name);
+            UpdateTransport();
+        });
+        _audio.Stopped += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            _paused = false;
+            _statusText.Text = _host["radio.choose"];
+            UpdateTransport();
+            UpdateMeters();
+        });
+        _audio.Error += (_, message) => Dispatcher.UIThread.Post(() =>
+        {
+            _statusText.Text = message;
+            UpdateTransport();
+        });
+    }
+
+    private async Task OnPrimaryClick()
+    {
+        if (_busy) return;
+        if (_audio.IsPlaying) { _audio.Pause(); return; }
+        if (_paused) { _audio.Resume(); return; }
+        await PlayCurrentAsync();
+    }
+
+    private async Task PlayCurrentAsync()
+    {
+        if (_selected is null || _busy) return;
+        var station = _selected;
+        _busy = true;
+        _listenButton.IsEnabled = false;
+        _statusText.Text = _host.FormatText("main.connecting_fmt", station.Name);
+        _lastStationId = station.Id;
+        SaveSetting("last_station", station.Id);
+        try
+        {
+            bool ok = await _audio.PlayAsync(station, _playerValue);
+            if (!ok)
+            {
+                _paused = false;
+                _statusText.Text = _audio.LastError ?? _host["main.play_failed"];
+            }
+        }
+        catch (Exception ex)
+        {
+            _paused = false;
+            _statusText.Text = ex.Message;
+            Program.Log("radio: запуск станции — " + ex.Message);
+        }
+        finally
+        {
+            _busy = false;
+            _listenButton.IsEnabled = true;
+            UpdateTransport();
+        }
+    }
+
+    private void UpdateTransport()
+    {
+        if (_listenLabel is null) return;
+        bool playing = _audio.IsPlaying;
+        _listenLabel.Text = _host[playing ? "main.pause" : _paused ? "radio.resume" : "main.play"];
+        _listenIcon.Text = playing ? "❚❚" : "▶";
+    }
+
+    private void ApplyPlayerVolume(int value)
+    {
+        _playerValue = Math.Clamp(value, 0, 100);
+        _playerVolume.SetValueSilent(_playerValue);
+        _audio.SetVolume(_playerValue);
+        SaveSetting("volume", _playerValue);
+    }
+
+    private void ApplySystemVolume(int value)
+    {
+        int clamped = Math.Clamp(value, 0, 100);
+        _systemVolume.SetValueSilent(clamped);
+        _ = Task.Run(() => _system.Set(clamped));
+    }
+
+    private void UpdateMeters()
+    {
+        // После старта сетевого потока BASS некоторое время отдаёт состояние Stalled,
+        // поэтому кнопка «Пауза» должна следовать за фактическим состоянием канала, а не только за событием Playing.
+        UpdateTransport();
+        double level = _audio.IsPlaying ? Math.Clamp(_audio.ReadAudioLevel(), 0, 1) : 0;
+        int percent = (int)Math.Round(level * 100);
+        _levelNumber.Text = percent.ToString();
+        _levelFill.Height = percent == 0 ? 0 : Math.Max(4, _levelTrack.Bounds.Height * percent / 100.0);
+        float buffer = _audio.IsPlaying || _paused ? Math.Clamp(_audio.ReadBufferLevel(), 0, 1) : 0;
+        _bufferFill.Width = _bufferTrack.Bounds.Width * buffer;
+    }
+
+    // ───────────────────────────── состояние и встроенная проверка ─────────────────────────────
+
+    private JsonObject BuildState()
+    {
+        return new JsonObject
+        {
+            ["program"] = "SiaRadioPlayer", ["version"] = _host.Version, ["mode"] = _host.BuildMode,
+            ["stations"] = _stations.Count,
+            ["music"] = _stations.Count(s => !string.Equals(s.Genre, AirGenre, StringComparison.OrdinalIgnoreCase)),
+            ["air"] = _stations.Count(s => string.Equals(s.Genre, AirGenre, StringComparison.OrdinalIgnoreCase)),
+            ["favorites"] = _stations.Count(s => s.IsFavorite),
+            ["selected"] = _selected?.Name, ["selected_id"] = _selected?.Id,
+            ["playing"] = _audio.IsPlaying, ["paused"] = _paused,
+            ["playing_station"] = _audio.CurrentStationName,
+            ["volume"] = _playerValue, ["system_volume"] = _systemVolume.Value,
+            ["level"] = Math.Round(Math.Clamp(_audio.ReadAudioLevel(), 0, 1) * 100),
+            ["buffer"] = Math.Round(Math.Clamp(_audio.ReadBufferLevel(), 0, 1) * 100),
+            ["autostart"] = _autostart, ["last_station"] = _lastStationId
+        };
+    }
+
+    private void StartApi()
+    {
+        if (_http is not null) return;
+        try
+        {
+            int port = 48960;
+            try
+            {
+                using var d = JsonDocument.Parse(File.ReadAllText(_configPath));
+                if (d.RootElement.TryGetProperty("port", out var p)) port = p.GetInt32();
+            }
+            catch { }
+            _http = new System.Net.HttpListener();
+            _http.Prefixes.Add($"http://127.0.0.1:{port}/");
+            _http.Start();
+            _ = Task.Run(ApiLoopAsync);
+        }
+        catch (Exception ex)
+        {
+            _http = null;
+            Program.Log("radio: API не поднялся — " + ex.Message);
+        }
+    }
+
+    private async Task ApiLoopAsync()
+    {
+        while (_http is { IsListening: true })
+        {
+            System.Net.HttpListenerContext ctx;
+            try { ctx = await _http.GetContextAsync(); }
+            catch { break; }
+            try
+            {
+                string path = ctx.Request.Url?.AbsolutePath ?? "/";
+                string body = "{\"ok\":false}";
+                int code = 404;
+                if (path == "/api/state")
+                {
+                    body = Dispatcher.UIThread.InvokeAsync(BuildState).GetAwaiter().GetResult().ToJsonString();
+                    code = 200;
+                }
+                else if (path == "/api/version")
+                {
+                    body = new JsonObject { ["program"] = "SiaRadioPlayer", ["version"] = _host.Version, ["stations"] = _stations.Count }.ToJsonString();
+                    code = 200;
+                }
+                else if (path == "/api/shot")
+                {
+                    string outPath = ctx.Request.QueryString["out"] ?? "";
+                    body = Dispatcher.UIThread.InvokeAsync(() => Shot(outPath)).GetAwaiter().GetResult().ToJsonString();
+                    code = 200;
+                }
+                else if (path == "/api/control")
+                {
+                    if (!IsAuthorized(ctx))
+                    {
+                        code = 403;
+                        body = "{\"ok\":false,\"error\":\"forbidden\"}";
+                    }
+                    else
+                    {
+                        (code, body) = await RunControl(ctx.Request.QueryString["action"] ?? "", ctx.Request.QueryString);
+                    }
+                }
+                byte[] bytes = Encoding.UTF8.GetBytes(body);
+                ctx.Response.StatusCode = code;
+                ctx.Response.ContentType = "application/json; charset=utf-8";
+                await ctx.Response.OutputStream.WriteAsync(bytes);
+                ctx.Response.Close();
+            }
+            catch { try { ctx.Response.Close(); } catch { } }
+        }
+    }
+
+    private static bool IsAuthorized(System.Net.HttpListenerContext ctx)
+    {
+        try
+        {
+            string expected = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "api.token")).Trim();
+            string supplied = ctx.Request.Headers["X-Sia-Token"]?.Trim() ?? "";
+            return ctx.Request.HttpMethod == "POST" && expected.Length > 0 && string.Equals(expected, supplied, StringComparison.Ordinal);
+        }
+        catch { return false; }
+    }
+
+    private async Task<(int code, string body)> RunControl(string action, System.Collections.Specialized.NameValueCollection q)
+    {
+        string id = q["id"] ?? "";
+        switch (action)
+        {
+            case "select":
+            {
+                bool found = false;
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    var station = _stations.FirstOrDefault(s => string.Equals(s.Id, id, StringComparison.OrdinalIgnoreCase));
+                    if (station is null) return;
+                    found = true;
+                    SelectStation(station);
+                });
+                return found ? (200, "{\"ok\":true}") : (404, "{\"ok\":false,\"error\":\"station not found\"}");
+            }
+            case "primary":
+                _ = Dispatcher.UIThread.InvokeAsync(() => _ = OnPrimaryClick());
+                return (202, "{\"ok\":true}");
+            case "stop":
+                await Dispatcher.UIThread.InvokeAsync(() => _audio.Stop());
+                return (200, "{\"ok\":true}");
+            case "favorite":
+            {
+                bool found = false, favorite = false;
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    var station = _stations.FirstOrDefault(s => string.Equals(s.Id, id, StringComparison.OrdinalIgnoreCase));
+                    if (station is null) return;
+                    found = true;
+                    ToggleFavorite(station);
+                    favorite = station.IsFavorite;
+                });
+                return found ? (200, new JsonObject { ["ok"] = true, ["favorite"] = favorite }.ToJsonString()) : (404, "{\"ok\":false,\"error\":\"station not found\"}");
+            }
+            case "volume":
+            {
+                if (!int.TryParse(q["value"], out int volume)) return (400, "{\"ok\":false,\"error\":\"value 0..100 required\"}");
+                await Dispatcher.UIThread.InvokeAsync(() => ApplyPlayerVolume(Math.Clamp(volume, 0, 100)));
+                return (200, new JsonObject { ["ok"] = true, ["volume"] = _playerValue }.ToJsonString());
+            }
+            case "system-volume":
+            {
+                if (!int.TryParse(q["value"], out int volume)) return (400, "{\"ok\":false,\"error\":\"value 0..100 required\"}");
+                await Dispatcher.UIThread.InvokeAsync(() => ApplySystemVolume(volume));
+                return (200, new JsonObject { ["ok"] = true, ["system_volume"] = _systemVolume.Value }.ToJsonString());
+            }
+            default:
+                return (400, "{\"ok\":false,\"error\":\"unknown action\"}");
+        }
+    }
+
+    private JsonObject Shot(string path)
+    {
+        try
+        {
+            int w = Math.Max(1, (int)Math.Ceiling(Bounds.Width));
+            int h = Math.Max(1, (int)Math.Ceiling(Bounds.Height));
+            using var bitmap = new RenderTargetBitmap(new PixelSize(w, h), new Vector(96, 96));
+            bitmap.Render(this);
+            string full = Path.GetFullPath(path);
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            bitmap.Save(full);
+            return new JsonObject { ["ok"] = true, ["path"] = full, ["width"] = w, ["height"] = h };
+        }
+        catch (Exception ex) { return new JsonObject { ["ok"] = false, ["error"] = ex.Message }; }
+    }
+
+    public void StopWork()
+    {
+        _meters?.Stop();
+        try { _http?.Stop(); } catch { }
+        _http = null;
+        _audio.Dispose();
+        foreach (var bitmap in _covers.Values) bitmap?.Dispose();
+        _covers.Clear();
+    }
+}

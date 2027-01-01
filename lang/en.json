@@ -164,6 +164,18 @@
     "main.paused": "Paused.",
     "main.connecting_fmt": "Connecting to {0}…",
     "main.playing_fmt": "Playing: {0}",
-    "main.play_failed": "Could not play the selected station."
+    "main.play_failed": "Could not play the selected station.",
+    "radio.choose": "Select a station and press Listen",
+    "radio.paused_fmt": "Paused: {0}",
+    "radio.resume": "Resume",
+    "radio.music": "MUSIC",
+    "radio.air": "ON AIR",
+    "radio.player_volume": "player",
+    "radio.system_volume": "system",
+    "radio.autostart": "Autostart station",
+    "radio.favorite_add": "Add to favourites",
+    "radio.favorite_remove": "Remove from favourites",
+    "radio.level": "Audio level",
+    "radio.buffer": "Buffer fill"
   }
 }

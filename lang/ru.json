@@ -164,6 +164,18 @@
     "main.paused": "Пауза.",
     "main.connecting_fmt": "Подключаю станцию {0}…",
     "main.playing_fmt": "Играет: {0}",
-    "main.play_failed": "Не удалось воспроизвести выбранную станцию."
+    "main.play_failed": "Не удалось воспроизвести выбранную станцию.",
+    "radio.choose": "Выберите станцию и нажмите «Слушать»",
+    "radio.paused_fmt": "Пауза: {0}",
+    "radio.resume": "Продолжить",
+    "radio.music": "МУЗЫКА",
+    "radio.air": "ЭФИР",
+    "radio.player_volume": "плеер",
+    "radio.system_volume": "система",
+    "radio.autostart": "Автозапуск станции",
+    "radio.favorite_add": "В избранное",
+    "radio.favorite_remove": "Убрать из избранного",
+    "radio.level": "Уровень звука",
+    "radio.buffer": "Заполнение буфера"
   }
 }

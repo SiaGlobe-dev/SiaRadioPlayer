@@ -164,6 +164,18 @@
     "main.paused": "已暂停。",
     "main.connecting_fmt": "正在连接 {0}…",
     "main.playing_fmt": "正在播放：{0}",
-    "main.play_failed": "无法播放所选电台。"
+    "main.play_failed": "无法播放所选电台。",
+    "radio.choose": "选择电台并点击“收听”",
+    "radio.paused_fmt": "暂停：{0}",
+    "radio.resume": "继续播放",
+    "radio.music": "音乐",
+    "radio.air": "广播",
+    "radio.player_volume": "播放器",
+    "radio.system_volume": "系统",
+    "radio.autostart": "自动启动电台",
+    "radio.favorite_add": "加入收藏",
+    "radio.favorite_remove": "取消收藏",
+    "radio.level": "音量电平",
+    "radio.buffer": "缓冲填充"
   }
 }

@@ -3,23 +3,29 @@
   "id": "SiaRadioPlayer",
   "lang": "en",
   "title": "SiaRadioPlayer — internet radio",
-  "summary": "Station catalogue with favourites, BASS audio player, volume, log and tray. SiaGlobe.UI.Kit shell.",
+  "summary": "Favourite radio on the familiar home screen: MUSIC and ON AIR columns, logos and favourites, player and Windows volume, audio level and buffer. The top bar is SiaGlobe.UI.Kit; playback uses BASS.",
   "description": [
     {
-      "title": "Станции и эфир",
-      "text": "Каталог станций, поиск по названию, избранные и громкость."
+      "title": "Music and on air",
+      "text": "45 music and 14 on-air stations in two independently scrolling columns. Each station has its logo, a favourite star and a clear selection highlight."
     },
     {
-      "title": "Стандартная оболочка",
-      "text": "Темы, языки, трей и обновление через SiaSetup."
+      "title": "Standard shell",
+      "text": "The standard SiaGlobe.UI.Kit top bar provides themes, languages, updates and settings. Closing the window keeps the radio in the tray."
+    },
+    {
+      "title": "Sound and controls",
+      "text": "Listen, pause, resume and stop. Separate vertical player and Windows volume controls, a live audio-level meter, buffer fill and autostart of the selected station."
     }
   ],
   "features": [
-    "Каталог станций",
-    "Избранное",
-    "Аудиоплеер BASS",
-    "Громкость",
-    "Трей"
+    "MUSIC and ON AIR columns",
+    "Station logos and favourite stars",
+    "Player and system volume",
+    "Audio-level meter and buffer",
+    "Station autostart",
+    "BASS audio engine",
+    "System tray"
   ],
   "themes": [
     "luma-1"
