@@ -58,7 +58,6 @@ public partial class App : Application
             var icon = Icon();
             _win = new MainWindow(rt, host);
             if (icon is not null) _win.Icon = icon;
-            desktop.MainWindow = _win;
             var menu = new NativeMenu();
             var open = new NativeMenuItem(host["tray.open"]);
             open.Click += (_, _) => ShowWindow();
@@ -72,7 +71,17 @@ public partial class App : Application
             var icons = new TrayIcons();
             TrayIcon.SetIcons(this, icons);
             icons.Add(_tray);
-            _win.Show();
+            if (rt.State.StartInTray)
+            {
+                // Галочка «Запускать свёрнуто в трей»: окно не показываем, но радио живёт в фоне.
+                _win.ShowInTaskbar = false;
+                _win.PrepareStartup();
+            }
+            else
+            {
+                desktop.MainWindow = _win;
+                _win.Show();
+            }
             desktop.Exit += (_, _) => { _win?.StopWork(); _tray?.Dispose(); };
         }
         base.OnFrameworkInitializationCompleted();
@@ -81,6 +90,8 @@ public partial class App : Application
     internal void ShowWindow()
     {
         if (_win is null) return;
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            desktop.MainWindow = _win;
         // Это только разворачивание уже живого окна. Звук и состояние не пересоздаются.
         if (!_win.IsVisible) _win.Show();
         _win.ShowInTaskbar = true;

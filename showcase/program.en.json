@@ -10,8 +10,12 @@
       "text": "45 music and 14 on-air stations in two independently scrolling columns. Each station has its logo, a favourite star and a clear selection highlight."
     },
     {
+      "title": "Three languages",
+      "text": "The interface and all 59 station names switch between Russian, English and Chinese. A displayed name changes only the label: station IDs, favourites, volumes and playback stay intact."
+    },
+    {
       "title": "Standard shell",
-      "text": "The standard SiaGlobe.UI.Kit top bar provides themes, languages, updates and settings. Closing the window keeps the radio in the tray."
+      "text": "The standard SiaGlobe.UI.Kit top bar provides themes, languages, updates and settings. Closing the window keeps the radio in the tray. With “Start minimized to tray” enabled, the radio starts without showing a window, and its tray icon restores the already playing process."
     },
     {
       "title": "Sound and controls",
@@ -20,12 +24,13 @@
   ],
   "features": [
     "MUSIC and ON AIR columns",
+    "All 59 station names in Russian, English and Chinese",
     "Station logos and favourite stars",
     "Player and output-device volume",
     "Audio-level meter and buffer",
     "Station autostart",
     "BASS audio engine",
-    "System tray"
+    "System tray and start minimized to tray"
   ],
   "themes": [
     "luma-1",

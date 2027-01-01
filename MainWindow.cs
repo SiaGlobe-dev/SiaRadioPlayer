@@ -40,6 +40,7 @@ public sealed class MainWindow : SiaShellWindow
     private readonly string _configPath;
     private readonly System.Net.Http.HttpClient _deviceHttp = new() { Timeout = TimeSpan.FromSeconds(2) };
     private readonly List<Station> _stations = new();
+    private readonly Dictionary<string, Dictionary<string, string>> _stationNames = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Bitmap?> _covers = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Border> _rowCards = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, TextBlock> _rowStars = new(StringComparer.OrdinalIgnoreCase);
@@ -77,6 +78,7 @@ public sealed class MainWindow : SiaShellWindow
         _audio = new RadioAudioPlayer(new FileLogger(), new ClientFactory());
         _favorites = new FileFavorites(new FileLogger());
         _system = new WindowsSystemVolume(new FileLogger());
+        LoadStationNames();
         ReadSettings();
         _palette = RadioPalette.For(runtime.State.ThemeId);
         _playerVolume = new LegacyVolumeSlider(host["radio.player_volume"], true, _playerValue);
@@ -113,22 +115,29 @@ public sealed class MainWindow : SiaShellWindow
         Opened += (_, _) =>
         {
             _openedCount++;
-            // Показ из трея — это только возвращение уже работающего окна.
-            // Станции, таймеры, громкость и поток инициализируются один раз за процесс.
-            if (_started) return;
-            _started = true;
-            if (Runtime.State.OpenMaximized) WindowState = WindowState.Maximized;
-            LoadStations();
-            StartApi();
-            _meters = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
-            _meters.Tick += (_, _) => UpdateMeters();
-            _meters.Start();
-            _deviceWatch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-            _deviceWatch.Tick += (_, _) => _ = RefreshOutputDeviceAsync();
-            _deviceWatch.Start();
-            _ = RefreshOutputDeviceAsync();
+            if (!_started) PrepareStartup();
         };
         Closing += (_, e) => { if (!App.IsShuttingDown) { e.Cancel = true; Hide(); } };
+    }
+
+    /// <summary>
+    /// Одноразовый запуск радио: работает и когда окно не показывается из-за start_in_tray.
+    /// Повторное разворачивание из трея сюда уже не попадает.
+    /// </summary>
+    internal void PrepareStartup()
+    {
+        if (_started) return;
+        _started = true;
+        if (Runtime.State.OpenMaximized && IsVisible) WindowState = WindowState.Maximized;
+        LoadStations();
+        StartApi();
+        _meters = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        _meters.Tick += (_, _) => UpdateMeters();
+        _meters.Start();
+        _deviceWatch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _deviceWatch.Tick += (_, _) => _ = RefreshOutputDeviceAsync();
+        _deviceWatch.Start();
+        _ = RefreshOutputDeviceAsync();
     }
 
     protected override void OnRuntimeChanged()
@@ -142,12 +151,52 @@ public sealed class MainWindow : SiaShellWindow
         UpdateHeaderState();
         UpdateAutostartCheck();
         ApplyTexts();
+        UpdateLocalizedStatus();
     }
 
     private void Paint(Action<RadioPalette> apply)
     {
         _painters.Add(apply);
         apply(_palette);
+    }
+
+    private void LoadStationNames()
+    {
+        foreach (string code in new[] { "en", "zh" })
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "lang", "stations." + code + ".json");
+            if (!File.Exists(path)) continue;
+            try
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(path));
+                if (doc.RootElement.ValueKind != JsonValueKind.Object) continue;
+                var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var item in doc.RootElement.EnumerateObject())
+                    if (item.Value.ValueKind == JsonValueKind.String && item.Value.GetString() is { Length: > 0 } text) map[item.Name] = text;
+                _stationNames[code] = map;
+            }
+            catch (Exception ex) { Program.Log("radio: названия станций " + code + " — " + ex.Message); }
+        }
+    }
+
+    private string StationDisplayName(string? id, string? original)
+    {
+        string language = Runtime.State.Language ?? "ru";
+        if (!string.IsNullOrWhiteSpace(id) && _stationNames.TryGetValue(language, out var map) && map.TryGetValue(id, out var localized))
+            return localized;
+        return original ?? "";
+    }
+
+    private string StationDisplayName(Station? station)
+        => station is null ? "" : StationDisplayName(station.Id, station.Name);
+
+    private void UpdateLocalizedStatus()
+    {
+        if (_busy) return;
+        string name = StationDisplayName(_audio.CurrentStationId, _audio.CurrentStationName ?? _selected?.Name);
+        if (_audio.IsPlaying) _statusText.Text = _host.FormatText("main.playing_fmt", name);
+        else if (_paused) _statusText.Text = _host.FormatText("radio.paused_fmt", name);
+        else _statusText.Text = _host["radio.choose"];
     }
 
     private void ReadSettings()
@@ -498,6 +547,7 @@ public sealed class MainWindow : SiaShellWindow
     {
         _musicTitle.Text = _host["radio.music"];
         _airTitle.Text = _host["radio.air"];
+        _stopLabel.Text = _host["main.stop"];
         _autostartLabel.Text = _host["radio.autostart"];
         _playerVolume?.SetLabel(_host["radio.player_volume"]);
         _systemVolume?.SetLabel(_host["radio.system_volume"]);
@@ -553,6 +603,7 @@ public sealed class MainWindow : SiaShellWindow
 
     private Border BuildStationRow(Station station)
     {
+        string shownName = StationDisplayName(station);
         var row = new Border
         {
             Height = 74, CornerRadius = new CornerRadius(_palette.RowRadius), BorderThickness = new Thickness(_palette.RowBorder),
@@ -586,14 +637,14 @@ public sealed class MainWindow : SiaShellWindow
         else
             cover.Child = new TextBlock
             {
-                Text = string.IsNullOrWhiteSpace(station.Name) ? "♪" : station.Name[..1].ToUpperInvariant(),
+                Text = string.IsNullOrWhiteSpace(shownName) ? "♪" : shownName[..1].ToUpperInvariant(),
                 FontSize = 24, FontWeight = FontWeight.Bold, Foreground = _palette.CoverText,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
             };
         Grid.SetColumn(cover, 1);
         var name = new TextBlock
         {
-            Text = station.Name, FontSize = 20, FontWeight = FontWeight.Medium, Foreground = _palette.Text,
+            Text = shownName, FontSize = 20, FontWeight = FontWeight.Medium, Foreground = _palette.Text,
             VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
             TextWrapping = TextWrapping.NoWrap
         };
@@ -645,7 +696,7 @@ public sealed class MainWindow : SiaShellWindow
 
     private void UpdateHeaderState()
     {
-        _currentName.Text = _selected?.Name ?? "—";
+        _currentName.Text = _selected is null ? "—" : StationDisplayName(_selected);
         _currentStar.Foreground = _selected?.IsFavorite == true ? _palette.StarOn : _palette.StarOff;
         _currentStar.IsVisible = _selected is not null;
     }
@@ -683,14 +734,14 @@ public sealed class MainWindow : SiaShellWindow
         _audio.Playing += (_, _) => Dispatcher.UIThread.Post(() =>
         {
             _paused = false;
-            string name = _audio.CurrentStationName ?? _selected?.Name ?? "";
+            string name = StationDisplayName(_audio.CurrentStationId, _audio.CurrentStationName ?? _selected?.Name);
             _statusText.Text = _host.FormatText("main.playing_fmt", name);
             UpdateTransport();
         });
         _audio.Paused += (_, _) => Dispatcher.UIThread.Post(() =>
         {
             _paused = true;
-            string name = _audio.CurrentStationName ?? _selected?.Name ?? "";
+            string name = StationDisplayName(_audio.CurrentStationId, _audio.CurrentStationName ?? _selected?.Name);
             _statusText.Text = _host.FormatText("radio.paused_fmt", name);
             UpdateTransport();
         });
@@ -722,7 +773,7 @@ public sealed class MainWindow : SiaShellWindow
         var station = _selected;
         _busy = true;
         _listenButton.IsEnabled = false;
-        _statusText.Text = _host.FormatText("main.connecting_fmt", station.Name);
+        _statusText.Text = _host.FormatText("main.connecting_fmt", StationDisplayName(station));
         _lastStationId = station.Id;
         SaveSetting("last_station", station.Id);
         try
@@ -797,8 +848,10 @@ public sealed class MainWindow : SiaShellWindow
             ["air"] = _stations.Count(s => string.Equals(s.Genre, AirGenre, StringComparison.OrdinalIgnoreCase)),
             ["favorites"] = _stations.Count(s => s.IsFavorite),
             ["selected"] = _selected?.Name, ["selected_id"] = _selected?.Id,
+            ["selected_display"] = StationDisplayName(_selected),
             ["playing"] = _audio.IsPlaying, ["paused"] = _paused,
             ["playing_station"] = _audio.CurrentStationName,
+            ["playing_station_display"] = StationDisplayName(_audio.CurrentStationId, _audio.CurrentStationName),
             ["volume"] = _playerValue, ["system_volume"] = _systemVolume.Value,
             ["output_device"] = _outputDevice.Text,
             ["window_visible"] = IsVisible,
@@ -960,6 +1013,14 @@ public sealed class MainWindow : SiaShellWindow
                     return (400, "{\"ok\":false,\"error\":\"unknown theme\"}");
                 await Dispatcher.UIThread.InvokeAsync(() => Runtime.SetTheme(theme));
                 return (200, new JsonObject { ["ok"] = true, ["theme"] = Runtime.State.ThemeId }.ToJsonString());
+            }
+            case "language":
+            {
+                string language = (q["id"] ?? "").Trim().ToLowerInvariant();
+                if (!Runtime.Descriptor.Languages.Ordered.Contains(language, StringComparer.OrdinalIgnoreCase))
+                    return (400, "{\"ok\":false,\"error\":\"unknown language\"}");
+                await Dispatcher.UIThread.InvokeAsync(() => Runtime.SetLanguage(language));
+                return (200, new JsonObject { ["ok"] = true, ["language"] = Runtime.State.Language }.ToJsonString());
             }
             default:
                 return (400, "{\"ok\":false,\"error\":\"unknown action\"}");
