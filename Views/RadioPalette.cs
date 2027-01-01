@@ -12,6 +12,17 @@ public sealed class RadioPalette
 {
     private static IBrush B(string hex) => new SolidColorBrush(Color.Parse(hex));
 
+    /// <summary>Затемняет цвет-заливку кнопки, сохраняя её оттенок.</summary>
+    private static IBrush Darken(string hex, double amount)
+    {
+        Color c = Color.Parse(hex);
+        double k = 1.0 - amount;
+        return new SolidColorBrush(Color.FromRgb(
+            (byte)System.Math.Round(c.R * k),
+            (byte)System.Math.Round(c.G * k),
+            (byte)System.Math.Round(c.B * k)));
+    }
+
     public IBrush PageBg { get; private init; } = B("#F2F5FA");
     public IBrush PanelBg { get; private init; } = B("#FFFFFF");
     public IBrush Text { get; private init; } = B("#0F2340");
@@ -29,8 +40,12 @@ public sealed class RadioPalette
     public IBrush AirBg { get; private init; } = B("#2196F3");
     public IBrush AirFg { get; private init; } = B("#FFFFFF");
     public IBrush PlayBg { get; private init; } = B("#4CAF50");
+    public IBrush PlayHoverBg { get; private init; } = Darken("#4CAF50", 0.10);
+    public IBrush PlayPressedBg { get; private init; } = Darken("#4CAF50", 0.17);
     public IBrush PlayFg { get; private init; } = B("#FFFFFF");
     public IBrush StopBg { get; private init; } = B("#E23B3B");
+    public IBrush StopHoverBg { get; private init; } = Darken("#E23B3B", 0.10);
+    public IBrush StopPressedBg { get; private init; } = Darken("#E23B3B", 0.17);
     public IBrush StopFg { get; private init; } = B("#FFFFFF");
     public IBrush LevelBg { get; private init; } = B("#8CC2ED");
     public IBrush LevelFill { get; private init; } = B("#0078D7");
@@ -69,8 +84,8 @@ public sealed class RadioPalette
             StarOn = B(t.Warn), StarOff = B(t.Muted),
             MusicBg = B(t.Green), MusicFg = fgOnBright,
             AirBg = B(t.Blue), AirFg = fgOnBright,
-            PlayBg = B(t.Green), PlayFg = fgOnBright,
-            StopBg = B(t.Alarm), StopFg = fgOnBright,
+            PlayBg = B(t.Green), PlayHoverBg = Darken(t.Green, 0.10), PlayPressedBg = Darken(t.Green, 0.17), PlayFg = fgOnBright,
+            StopBg = B(t.Alarm), StopHoverBg = Darken(t.Alarm, 0.10), StopPressedBg = Darken(t.Alarm, 0.17), StopFg = fgOnBright,
             LevelBg = B(t.LineStrong), LevelFill = B(t.Accent), LevelText = B(t.Accent),
             ProgressTrack = B(t.LineStrong), ProgressFill = B(t.Green),
             CheckGlyph = fgOnBright, CheckOffBorder = B(t.Muted),

@@ -9,11 +9,14 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using SiaGlobe.UI.Kit;
 using SiaGlobe.UI.Kit.Windows;
@@ -297,12 +300,7 @@ public sealed class MainWindow : SiaShellWindow
         listenContent.Children.Add(_listenLabel);
         _listenButton.Content = listenContent;
         StyleTransportButton(_listenButton, 196);
-        Paint(p =>
-        {
-            _listenButton.Background = p.PlayBg;
-            _listenButton.BorderBrush = p.PlayBg;
-            _listenButton.CornerRadius = new CornerRadius(p.ButtonRadius);
-        });
+        Paint(p => ApplyTransportPalette(_listenButton, "radioTransportPlay", p.PlayBg, p.PlayHoverBg, p.PlayPressedBg, p.ButtonRadius));
 
         var stopContent = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         _stopIcon.Text = "■";
@@ -318,9 +316,7 @@ public sealed class MainWindow : SiaShellWindow
         {
             _stopIcon.Foreground = p.StopFg;
             _stopLabel.Foreground = p.StopFg;
-            _stopButton.Background = p.StopBg;
-            _stopButton.BorderBrush = p.StopBg;
-            _stopButton.CornerRadius = new CornerRadius(p.ButtonRadius);
+            ApplyTransportPalette(_stopButton, "radioTransportStop", p.StopBg, p.StopHoverBg, p.StopPressedBg, p.ButtonRadius);
         });
         stopContent.Children.Add(_stopIcon);
         stopContent.Children.Add(_stopLabel);
@@ -386,6 +382,39 @@ public sealed class MainWindow : SiaShellWindow
         button.HorizontalContentAlignment = HorizontalAlignment.Center;
         button.VerticalContentAlignment = VerticalAlignment.Center;
         button.Cursor = new Cursor(StandardCursorType.Hand);
+        button.PointerEntered += (_, _) => button.Classes.Set("radioHover", true);
+        button.PointerExited += (_, _) =>
+        {
+            button.Classes.Set("radioHover", false);
+            button.Classes.Set("radioPressed", false);
+        };
+        button.AddHandler(InputElement.PointerPressedEvent,
+            (object? sender, PointerPressedEventArgs args) => button.Classes.Set("radioPressed", true), RoutingStrategies.Tunnel, true);
+        button.AddHandler(InputElement.PointerReleasedEvent,
+            (object? sender, PointerReleasedEventArgs args) => button.Classes.Set("radioPressed", false), RoutingStrategies.Tunnel, true);
+        button.PointerCaptureLost += (_, _) => button.Classes.Set("radioPressed", false);
+    }
+
+    /// <summary>
+    /// Цветные кнопки транспорта не используют общий hover Kit с бледной акцентной подложкой:
+    /// при наведении и нажатии их заливка лишь немного темнеет, а оттенок остаётся прежним.
+    /// </summary>
+    private static void ApplyTransportPalette(Button button, string cls, IBrush normal, IBrush hover, IBrush pressed, double radius)
+    {
+        button.Background = normal;
+        button.BorderBrush = normal;
+        button.CornerRadius = new CornerRadius(radius);
+        button.Classes.Set(cls, true);
+        button.Styles.Clear();
+        void AddState(string state, IBrush fill)
+        {
+            var style = new Style(x => x.OfType<Button>().Class(cls).Class(state).Template().OfType<ContentPresenter>().Name("PART_ContentPresenter"));
+            style.Setters.Add(new Setter(ContentPresenter.BackgroundProperty, fill));
+            style.Setters.Add(new Setter(ContentPresenter.BorderBrushProperty, fill));
+            button.Styles.Add(style);
+        }
+        AddState("radioHover", hover);
+        AddState("radioPressed", pressed);
     }
 
     private Control BuildColumns()
