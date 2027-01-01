@@ -62,6 +62,8 @@ public sealed class MainWindow : SiaShellWindow
     private Station? _selected;
     private bool _paused, _busy, _autostart;
     private bool _deviceQueryBusy;
+    private bool _started;
+    private int _openedCount;
     private int _playerValue = 100;
     private int _initialSystemValue = 50;
     private string _lastStationId = "";
@@ -103,8 +105,13 @@ public sealed class MainWindow : SiaShellWindow
             }
         };
 
-        Opened += async (_, _) =>
+        Opened += (_, _) =>
         {
+            _openedCount++;
+            // Показ из трея — это только возвращение уже работающего окна.
+            // Станции, таймеры, громкость и поток инициализируются один раз за процесс.
+            if (_started) return;
+            _started = true;
             if (Runtime.State.OpenMaximized) WindowState = WindowState.Maximized;
             LoadStations();
             StartApi();
@@ -748,6 +755,10 @@ public sealed class MainWindow : SiaShellWindow
             ["playing_station"] = _audio.CurrentStationName,
             ["volume"] = _playerValue, ["system_volume"] = _systemVolume.Value,
             ["output_device"] = _outputDevice.Text,
+            ["window_visible"] = IsVisible,
+            ["window_state"] = WindowState.ToString(),
+            ["opened_count"] = _openedCount,
+            ["started"] = _started,
             ["system_volume_target"] = _system.TargetDeviceName,
             ["system_default_device"] = _system.DeviceName,
             ["system_default_volume"] = _system.GetDefault(),
@@ -865,6 +876,12 @@ public sealed class MainWindow : SiaShellWindow
             case "stop":
                 await Dispatcher.UIThread.InvokeAsync(() => _audio.Stop());
                 return (200, "{\"ok\":true}");
+            case "hide-to-tray":
+                await Dispatcher.UIThread.InvokeAsync(() => Close());
+                return (200, new JsonObject { ["ok"] = true, ["visible"] = IsVisible }.ToJsonString());
+            case "show-from-tray":
+                await Dispatcher.UIThread.InvokeAsync(() => (Application.Current as App)?.ShowWindow());
+                return (200, new JsonObject { ["ok"] = true, ["visible"] = IsVisible, ["opened_count"] = _openedCount }.ToJsonString());
             case "favorite":
             {
                 bool found = false, favorite = false;

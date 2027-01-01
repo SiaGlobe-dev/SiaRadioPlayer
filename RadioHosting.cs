@@ -81,8 +81,9 @@ public partial class App : Application
     internal void ShowWindow()
     {
         if (_win is null) return;
+        // Это только разворачивание уже живого окна. Звук и состояние не пересоздаются.
         if (!_win.IsVisible) _win.Show();
-        _win.WindowState = WindowState.Normal;
+        _win.ShowInTaskbar = true;
         _win.WindowState = WindowState.Maximized;
         _win.Activate();
     }
