@@ -38,6 +38,7 @@ public sealed class MainWindow : SiaShellWindow
     private readonly FileFavorites _favorites;
     private readonly ISystemVolume _system;
     private readonly string _configPath;
+    private readonly System.Net.Http.HttpClient _deviceHttp = new() { Timeout = TimeSpan.FromSeconds(2) };
     private readonly List<Station> _stations = new();
     private readonly Dictionary<string, Bitmap?> _covers = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Border> _rowCards = new(StringComparer.OrdinalIgnoreCase);
@@ -253,7 +254,27 @@ public sealed class MainWindow : SiaShellWindow
         _deviceQueryBusy = true;
         try
         {
-            string device = await Task.Run(() => _system.DeviceName);
+            // Радио играет в виртуальный кабель, а SiaVolumeControl (авторегулятор)
+            // фактически выдаёт звук на свой выход forwardDevice. Спрашиваем его живое состояние.
+            string defaultDevice = await Task.Run(() => _system.DeviceName);
+            string device = defaultDevice;
+            try
+            {
+                using var response = await _deviceHttp.GetAsync("http://127.0.0.1:48894/api/state");
+                if (response.IsSuccessStatusCode)
+                {
+                    using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                    var r = doc.RootElement;
+                    bool running = r.TryGetProperty("running", out var rv) && rv.ValueKind == JsonValueKind.True;
+                    string cable = r.TryGetProperty("outputDevice", out var od) ? od.GetString() ?? "" : "";
+                    string forward = r.TryGetProperty("forwardDevice", out var fd) ? fd.GetString() ?? "" : "";
+                    string error = r.TryGetProperty("error", out var er) ? er.GetString() ?? "" : "";
+                    if (running && error.Length == 0 && forward.Length > 0 && cable.Length > 0 &&
+                        string.Equals(defaultDevice, cable, StringComparison.OrdinalIgnoreCase))
+                        device = forward;
+                }
+            }
+            catch { }
             _outputDevice.Text = string.IsNullOrWhiteSpace(device) ? "—" : device;
         }
         catch { _outputDevice.Text = "—"; }
@@ -891,6 +912,7 @@ public sealed class MainWindow : SiaShellWindow
         _deviceWatch?.Stop();
         try { _http?.Stop(); } catch { }
         _http = null;
+        _deviceHttp.Dispose();
         _audio.Dispose();
         foreach (var bitmap in _covers.Values) bitmap?.Dispose();
         _covers.Clear();
