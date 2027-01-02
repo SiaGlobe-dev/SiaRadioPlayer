@@ -183,7 +183,7 @@ public sealed class RadioHost : ISiaProgramHost
 internal static class RadioUpdate
 {
     public static SiaGlobe.UI.Kit.Updates.SiaSetupLaunchResult TryOpen()
-        => SiaGlobe.UI.Kit.Updates.SiaSetupLauncher.TryLaunch(AppContext.BaseDirectory, "SiaSetup-User-Utilities.exe");
+        => SiaGlobe.UI.Kit.Updates.SiaSetupLauncher.TryLaunch(AppContext.BaseDirectory, "SiaSetup.exe");
 }
 
 internal sealed class ClientFactory : IHttpClientFactory
