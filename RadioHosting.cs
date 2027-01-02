@@ -90,6 +90,7 @@ public partial class App : Application
     internal void ShowWindow()
     {
         if (_win is null) return;
+        bool wasVisible = _win.IsVisible;
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.MainWindow = _win;
         // Это только разворачивание уже живого окна. Звук и состояние не пересоздаются.
@@ -97,6 +98,7 @@ public partial class App : Application
         _win.ShowInTaskbar = true;
         _win.WindowState = WindowState.Maximized;
         _win.Activate();
+        Program.Log($"показ окна из трея: pid={Environment.ProcessId}, было видно={wasVisible}, visible={_win.IsVisible}, state={_win.WindowState}");
     }
 }
 

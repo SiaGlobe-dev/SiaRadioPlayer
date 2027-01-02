@@ -905,7 +905,8 @@ public sealed class MainWindow : SiaShellWindow
             try
             {
                 using var d = JsonDocument.Parse(File.ReadAllText(_configPath));
-                if (d.RootElement.TryGetProperty("port", out var p)) port = p.GetInt32();
+                if (d.RootElement.TryGetProperty("port", out var p) && p.TryGetInt32(out var configured) && configured > 0 && configured < 65536)
+                    port = configured;
             }
             catch { }
             _http = new System.Net.HttpListener();
@@ -942,6 +943,12 @@ public sealed class MainWindow : SiaShellWindow
                     body = new JsonObject { ["program"] = "SiaRadioPlayer", ["version"] = _host.Version, ["stations"] = _stations.Count }.ToJsonString();
                     code = 200;
                 }
+                else if (path == "/api/window" && ctx.Request.HttpMethod == "POST")
+                {
+                    // Только локальный показ уже работающего окна из трея.
+                    // Без токена: на чистой установке api.token в поставку не входит.
+                    (code, body) = await Dispatcher.UIThread.InvokeAsync(ShowFromTrayReply);
+                }
                 else if (path == "/api/shot")
                 {
                     string outPath = ctx.Request.QueryString["out"] ?? "";
@@ -968,6 +975,13 @@ public sealed class MainWindow : SiaShellWindow
             }
             catch { try { ctx.Response.Close(); } catch { } }
         }
+    }
+
+    /// Выполняется в UI-потоке: IsVisible и opened_count читаются вместе с показом окна.
+    private (int code, string body) ShowFromTrayReply()
+    {
+        (Application.Current as App)?.ShowWindow();
+        return (200, new JsonObject { ["ok"] = true, ["visible"] = IsVisible, ["opened_count"] = _openedCount }.ToJsonString());
     }
 
     private static bool IsAuthorized(System.Net.HttpListenerContext ctx)
@@ -1005,11 +1019,13 @@ public sealed class MainWindow : SiaShellWindow
                 await Dispatcher.UIThread.InvokeAsync(() => _audio.Stop());
                 return (200, "{\"ok\":true}");
             case "hide-to-tray":
-                await Dispatcher.UIThread.InvokeAsync(() => Close());
-                return (200, new JsonObject { ["ok"] = true, ["visible"] = IsVisible }.ToJsonString());
+                return await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    Close();
+                    return (200, new JsonObject { ["ok"] = true, ["visible"] = IsVisible }.ToJsonString());
+                });
             case "show-from-tray":
-                await Dispatcher.UIThread.InvokeAsync(() => (Application.Current as App)?.ShowWindow());
-                return (200, new JsonObject { ["ok"] = true, ["visible"] = IsVisible, ["opened_count"] = _openedCount }.ToJsonString());
+                return await Dispatcher.UIThread.InvokeAsync(ShowFromTrayReply);
             case "favorite":
             {
                 bool found = false, favorite = false;
